@@ -12,7 +12,7 @@
 <!-- Theme + type matched to agenciex.framer.website: white dotted ground, vivid orange / black / cream,
      tight grotesque sans (Archivo, free equivalent of the reference grotesque) + IBM Plex Mono labels -->
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim");</script>
+<script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("anim");setTimeout(function(){if(!window.__animReady)document.documentElement.classList.add("anim-failsafe");},3500);}</script>
 <style>
   :root{
     --bg:#06080c; --bg2:#090d13; --panel:#0c1119; --panel2:#101722;
@@ -1187,6 +1187,96 @@
     html.anim [data-anim]{opacity:1 !important;transform:none !important;filter:none !important;transition:none !important}
     .bottom-blur,.orbit-visit{display:none !important}
   }
+
+  /* ================================================================
+     RELIABLE ENTRANCES + GAME ENDINGS + MOUSE CAROUSEL
+     Entrances are keyframe animations fired by adding .shown, so
+     they play visibly on desktop scroll even if a transition would
+     have been skipped. .anim-failsafe guarantees nothing stays blank.
+     ================================================================ */
+  html.anim [data-anim]{opacity:0;transition:none}
+  html.anim [data-anim].shown{
+    opacity:1;filter:none;transform:none;
+    animation-duration:1.05s;animation-timing-function:cubic-bezier(.22,1,.36,1);
+    animation-fill-mode:both;animation-delay:var(--d,0ms);
+  }
+  html.anim [data-anim="blur"].shown{animation-name:animBlur}
+  html.anim [data-anim="flip"].shown{animation-name:animFlip;transform-origin:50% 0}
+  html.anim [data-anim="slide-l"].shown{animation-name:animSlideL}
+  html.anim [data-anim="slide-r"].shown{animation-name:animSlideR}
+  html.anim [data-anim="slide-up"].shown{animation-name:animSlideUp}
+  html.anim [data-anim].anim-done{animation:none;opacity:1;filter:none;transform:none}
+  @keyframes animBlur{from{opacity:0;filter:blur(18px);transform:translateY(40px) scale(.982)}to{opacity:1;filter:blur(0);transform:none}}
+  @keyframes animFlip{from{opacity:0;transform:perspective(1000px) rotateX(58deg) translateY(44px)}to{opacity:1;transform:none}}
+  @keyframes animSlideL{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+  @keyframes animSlideR{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:none}}
+  @keyframes animSlideUp{from{opacity:0;transform:translateY(58px)}to{opacity:1;transform:none}}
+  @media(max-width:640px){
+    @keyframes animSlideL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+    @keyframes animSlideR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+  }
+  html.anim-failsafe [data-anim]{opacity:1 !important;filter:none !important;transform:none !important;animation:none !important}
+
+  /* carousel tilts as a whole while the mouse scrubs it */
+  .carousel{perspective:1600px}
+  .car-viewport{will-change:transform}
+
+  /* ---------- game endings ---------- */
+  .game-shell{position:relative}
+  .game-end{
+    position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(23,19,16,.74);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    opacity:0;pointer-events:none;transition:opacity .35s ease;overflow:hidden;
+  }
+  .game-end.show{opacity:1;pointer-events:auto}
+  .end-card{
+    position:relative;z-index:2;background:#f7f3ec;color:var(--ink);border:1px solid var(--line2);
+    border-radius:24px;padding:20px 26px 22px;max-width:540px;width:100%;text-align:center;
+    max-height:calc(100% - 8px);overflow-y:auto;
+    box-shadow:0 30px 70px rgba(0,0,0,.4);
+    transform:translateY(16px) scale(.965);transition:transform .45s cubic-bezier(.34,1.4,.64,1);
+  }
+  .game-end.show .end-card{transform:none}
+  .end-orbit-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .end-bubble{
+    background:#171310;color:#f6f1e7;font-weight:700;font-size:.88rem;line-height:1.35;
+    padding:7px 15px;border-radius:999px;border-bottom-left-radius:5px;margin-bottom:4px;
+  }
+  .end-orbit{width:70px;animation:endBounce .62s ease-in-out infinite alternate}
+  @keyframes endBounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+  .end-orbit .end-wave{transform-origin:78px 58px;animation:endWave 1.15s ease-in-out infinite}
+  @keyframes endWave{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-38deg)}65%{transform:rotate(-12deg)}}
+  .end-title{font-size:clamp(1.4rem,4vw,1.8rem);font-weight:800;letter-spacing:-.025em;margin:8px 0 0;line-height:1.15}
+  .end-msg{color:var(--muted);font-size:.98rem;line-height:1.6;margin:10px auto 0;max-width:440px}
+  .end-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+  .end-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;min-width:98px}
+  .end-stat b{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .end-stat span{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .end-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0 0}
+  .end-chip{background:#fff;border:1px solid var(--line2);border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:700}
+  .end-chip.missed{opacity:.55;text-decoration:line-through}
+  .end-actions{margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .end-actions .btn{min-height:52px;padding:13px 30px;font-size:1rem}
+  .confetti{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .confetti span{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;opacity:0;
+    animation:confettiFall linear forwards}
+  @keyframes confettiFall{
+    0%{opacity:1;transform:translateY(0) rotate(0deg)}
+    100%{opacity:.15;transform:translateY(760px) rotate(680deg)}
+  }
+  @media(max-width:640px){
+    .game-end{padding:12px}
+    .end-card{padding:20px 18px 22px;border-radius:20px}
+    .end-orbit{width:72px}
+    .end-stat{min-width:88px;padding:10px 12px}
+    .end-actions .btn{flex:1 1 100%;justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .game-end,.end-card{transition:none}
+    .end-orbit,.end-orbit .end-wave{animation:none}
+    .confetti{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1730,6 +1820,34 @@
           <button class="btn btn-ghost" type="button" id="runJump" style="min-height:48px;padding:11px 22px">Jump</button>
           <div class="game-fact" id="runFact" aria-live="polite">Press Start — then Space, ↑, tap, or the Jump button. Collect all 8 skills to win.</div>
         </div>
+        <div class="game-end" id="runEnd" role="dialog" aria-modal="false" aria-labelledby="runEndTitle" hidden>
+          <div class="confetti" id="runConfetti" aria-hidden="true"></div>
+          <div class="end-card">
+            <div class="end-orbit-wrap">
+              <div class="end-bubble" id="runEndBubble">You did it! 🎉</div>
+              <svg class="end-orbit" viewBox="0 0 110 104" role="img" aria-label="ORBIT celebrating">
+              <g class="end-wave"><path d="M76 60 L94 42" stroke="#8a5a1d" stroke-width="7" stroke-linecap="round"/><circle cx="96" cy="39" r="7" fill="#f2b233" stroke="#8a5a1d" stroke-width="2.5"/><path d="M96 30 v-6 M89 33 l-4-5 M103 33 l4-5" stroke="#8a5a1d" stroke-width="2.5" stroke-linecap="round"/></g>
+              <path d="M34 62 L20 74" stroke="#8a5a1d" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="76" r="6" fill="#f2b233" stroke="#8a5a1d" stroke-width="2.5"/>
+              <rect x="30" y="44" width="50" height="38" rx="9" fill="#f2b233" stroke="#8a5a1d" stroke-width="3"/>
+              <rect x="42" y="56" width="26" height="15" rx="4" fill="#171310"/><circle cx="55" cy="63.5" r="4.5" fill="#c9a86a"/>
+              <rect x="36" y="30" width="38" height="10" rx="5" fill="#c75b26"/>
+              <circle cx="43" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/><circle cx="67" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/>
+              <circle cx="43" cy="24" r="6.5" fill="#14202e"/><circle cx="67" cy="24" r="6.5" fill="#14202e"/>
+              <circle cx="45.5" cy="21.5" r="2.2" fill="#d8c7ae"/><circle cx="69.5" cy="21.5" r="2.2" fill="#d8c7ae"/>
+              <path d="M55 12 V4" stroke="#8a5a1d" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="4" r="3.5" fill="#c9a86a"/>
+              <rect x="24" y="80" width="62" height="19" rx="9.5" fill="#2b211a"/>
+              <g fill="#f6e3bb"><circle cx="34" cy="89.5" r="3.2"/><circle cx="46" cy="89.5" r="3.2"/><circle cx="58" cy="89.5" r="3.2"/><circle cx="70" cy="89.5" r="3.2"/></g>
+            </svg>
+            </div>
+            <h3 class="end-title" id="runEndTitle">Finished!</h3>
+            <p class="end-msg" id="runEndMsg"></p>
+            <div class="end-stats" id="runEndStats"></div>
+            <div class="end-facts" id="runEndFacts" aria-label="What you unlocked"></div>
+            <div class="end-actions">
+              <button class="btn btn-primary" type="button" id="runAgain">▶ Play again — from the start</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="game-shell">
@@ -1750,6 +1868,34 @@
         <div class="game-bar">
           <button class="btn btn-primary" type="button" id="memRestart" style="min-height:48px;padding:11px 22px">Shuffle &amp; restart</button>
           <div class="game-fact" id="memFact" aria-live="polite">Tap any two cards to start. Match all 6 pairs to win.</div>
+        </div>
+        <div class="game-end" id="memEnd" role="dialog" aria-modal="false" aria-labelledby="memEndTitle" hidden>
+          <div class="confetti" id="memConfetti" aria-hidden="true"></div>
+          <div class="end-card">
+            <div class="end-orbit-wrap">
+              <div class="end-bubble" id="memEndBubble">You did it! 🎉</div>
+              <svg class="end-orbit" viewBox="0 0 110 104" role="img" aria-label="ORBIT celebrating">
+              <g class="end-wave"><path d="M76 60 L94 42" stroke="#8a5a1d" stroke-width="7" stroke-linecap="round"/><circle cx="96" cy="39" r="7" fill="#f2b233" stroke="#8a5a1d" stroke-width="2.5"/><path d="M96 30 v-6 M89 33 l-4-5 M103 33 l4-5" stroke="#8a5a1d" stroke-width="2.5" stroke-linecap="round"/></g>
+              <path d="M34 62 L20 74" stroke="#8a5a1d" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="76" r="6" fill="#f2b233" stroke="#8a5a1d" stroke-width="2.5"/>
+              <rect x="30" y="44" width="50" height="38" rx="9" fill="#f2b233" stroke="#8a5a1d" stroke-width="3"/>
+              <rect x="42" y="56" width="26" height="15" rx="4" fill="#171310"/><circle cx="55" cy="63.5" r="4.5" fill="#c9a86a"/>
+              <rect x="36" y="30" width="38" height="10" rx="5" fill="#c75b26"/>
+              <circle cx="43" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/><circle cx="67" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/>
+              <circle cx="43" cy="24" r="6.5" fill="#14202e"/><circle cx="67" cy="24" r="6.5" fill="#14202e"/>
+              <circle cx="45.5" cy="21.5" r="2.2" fill="#d8c7ae"/><circle cx="69.5" cy="21.5" r="2.2" fill="#d8c7ae"/>
+              <path d="M55 12 V4" stroke="#8a5a1d" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="4" r="3.5" fill="#c9a86a"/>
+              <rect x="24" y="80" width="62" height="19" rx="9.5" fill="#2b211a"/>
+              <g fill="#f6e3bb"><circle cx="34" cy="89.5" r="3.2"/><circle cx="46" cy="89.5" r="3.2"/><circle cx="58" cy="89.5" r="3.2"/><circle cx="70" cy="89.5" r="3.2"/></g>
+            </svg>
+            </div>
+            <h3 class="end-title" id="memEndTitle">Finished!</h3>
+            <p class="end-msg" id="memEndMsg"></p>
+            <div class="end-stats" id="memEndStats"></div>
+            <div class="end-facts" id="memEndFacts" aria-label="What you unlocked"></div>
+            <div class="end-actions">
+              <button class="btn btn-primary" type="button" id="memAgain">▶ Play again — fresh shuffle</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2552,6 +2698,57 @@
     canvas.outerHTML = '<div style="height:400px;display:grid;place-items:center;color:#9aa7ba;font-weight:600;padding:24px;text-align:center">3D viewport needs WebGL — the rest of the portfolio works without it.</div>';
   }
 
+  /* ================= GAME ENDINGS (shared) ================= */
+  function fmtClock(ms){
+    var sec = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+  }
+  function showEnding(prefix, won){
+    var end = document.getElementById(prefix + "End");
+    if (!end) return;
+    end.hidden = false;
+    /* next frame so the fade/scale transition actually plays */
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      end.classList.add("show");
+    }); });
+    var conf = document.getElementById(prefix + "Confetti");
+    if (conf){
+      conf.innerHTML = "";
+      if (won && !reduced){
+        var colors = ["#c9a86a", "#f2b233", "#c75b26", "#f6f1e7", "#8a7a68"];
+        for (var i = 0; i < 46; i++){
+          var piece = document.createElement("span");
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = (2.1 + Math.random() * 1.7) + "s";
+          piece.style.animationDelay = (Math.random() * 0.7) + "s";
+          conf.appendChild(piece);
+        }
+      }
+    }
+    if (end.scrollIntoView) end.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    var again = document.getElementById(prefix + "Again");
+    if (again) setTimeout(function(){ again.focus({ preventScroll: true }); }, 520);
+  }
+  function hideEnding(prefix){
+    var end = document.getElementById(prefix + "End");
+    if (!end) return;
+    end.classList.remove("show");
+    end.hidden = true;
+    var conf = document.getElementById(prefix + "Confetti");
+    if (conf) conf.innerHTML = "";
+  }
+  function endStats(prefix, stats){
+    document.getElementById(prefix + "EndStats").innerHTML = stats.map(function(st){
+      return '<div class="end-stat"><b>' + st[0] + '</b><span>' + st[1] + '</span></div>';
+    }).join("");
+  }
+  function endChips(prefix, chips){
+    document.getElementById(prefix + "EndFacts").innerHTML = chips.map(function(c){
+      return '<span class="end-chip' + (c[1] ? " missed" : "") + '">' + c[0] + '</span>';
+    }).join("");
+  }
+
   /* ================= SKILL RUNNER ================= */
   var rc = document.getElementById("runner");
   if (rc && rc.getContext) {
@@ -2577,7 +2774,8 @@
       { name: "OpenXR", fact: "OpenXR & AR Foundation — voice, gaze and gesture interaction." },
       { name: "GenAI", fact: "Generative AI — I built a game generator: prompt in, world out." }
     ];
-    var player, orbs, bugs, running, over, score, lives, speed, frame, invincible, nextSkill, groundOff, orbTimer, bugTimer;
+    var player, orbs, bugs, running, over, score, lives, speed, frame, invincible, groundOff, orbTimer, bugTimer;
+    var collected = [], skillQueue = [], runMs = 0, started = false;
     var scoreEl = document.getElementById("runScore");
     var livesEl = document.getElementById("runLives");
     var factEl = document.getElementById("runFact");
@@ -2586,7 +2784,9 @@
     function reset(){
       player = { x: 110, y: GROUND, vy: 0, jumping: false };
       orbs = []; bugs = []; score = 0; lives = 3; speed = 2.6; orbTimer = 55; bugTimer = 150;
-      frame = 0; invincible = 0; nextSkill = 0; groundOff = 0; over = false;
+      frame = 0; invincible = 0; groundOff = 0; over = false;
+      collected = []; skillQueue = skills.slice(); runMs = 0;
+      hideEnding("run");
       updateHud();
     }
     function updateHud(){
@@ -2597,17 +2797,36 @@
       if (running && !player.jumping){ player.vy = -13.2; player.jumping = true; }
     }
     function endGame(won){
+      if (over) return;
       running = false; over = true;
       startBtn.textContent = "Play again";
       factEl.textContent = won
         ? "All 8 skills collected — that's the full stack: digital twins, AI/robotics and Unity XR. Hire the runner?"
         : "Out of lives — the bugs win this round. My real debugging record is better. Try again!";
+      document.getElementById("runEndBubble").textContent = won
+        ? "You did it! 🎉 Full stack collected!"
+        : "Ouch… the bugs got me 🐛";
+      document.getElementById("runEndTitle").textContent = won
+        ? "🏆 Skill Runner complete!"
+        : "Game over";
+      document.getElementById("runEndMsg").textContent = won
+        ? "Every orb collected — that's Jishnu S in one run: digital twins in Omniverse & OpenUSD, Isaac Sim robotics, Unity XR, Python AI backends and GenAI. Imagine that stack on your team."
+        : "ORBIT ran out of lives with " + score + " of 8 skills collected. The missed skills are crossed out below — jump a little earlier and grab the whole stack.";
+      endStats("run", [
+        [score + "/8", "Skills"],
+        [Math.max(lives, 0) + " ♥", "Lives left"],
+        [fmtClock(runMs), "Time"]
+      ]);
+      endChips("run", skills.map(function(sk){
+        return [sk.name, collected.indexOf(sk) === -1];
+      }));
+      showEnding("run", won);
     }
     function spawn(dt){
       orbTimer -= dt; bugTimer -= dt;
-      if (orbTimer <= 0 && nextSkill < skills.length){
-        orbs.push({ x: RW + 40, y: GROUND - 92 - Math.random() * 46, skill: skills[nextSkill], r: 17 });
-        nextSkill++; orbTimer = 135;
+      if (orbTimer <= 0 && skillQueue.length){
+        orbs.push({ x: RW + 40, y: GROUND - 92 - Math.random() * 46, skill: skillQueue.shift(), r: 17 });
+        orbTimer = 135;
       }
       if (bugTimer <= 0){
         if (Math.random() < 0.85) bugs.push({ x: RW + 40, y: GROUND, w: 34, h: 30 });
@@ -2615,7 +2834,7 @@
       }
     }
     function step(dt){
-      frame += dt; groundOff = (groundOff + speed * dt) % 48;
+      frame += dt; runMs += dt * 16.667; groundOff = (groundOff + speed * dt) % 48;
       speed = Math.min(4.4, speed + 0.0007 * dt);
       spawn(dt);
       if (player.jumping){
@@ -2627,12 +2846,19 @@
       var px = player.x, py = player.y - 30;
       orbs = orbs.filter(function(o){
         if (Math.hypot(o.x - px, o.y - py) < o.r + 30){
-          score++; updateHud();
+          score++; collected.push(o.skill); updateHud();
           factEl.textContent = o.skill.name + " collected! " + o.skill.fact;
-          if (score >= 8) endGame(true);
+          if (score >= skills.length) endGame(true);
           return false;
         }
-        return o.x > -60;
+        if (o.x <= -60){
+          /* missed orb loops back into the queue — the run can always
+             be completed, it never just trails off */
+          skillQueue.push(o.skill);
+          factEl.textContent = "Missed " + o.skill.name + " — no worries, it will come around again. Hop for it next time!";
+          return false;
+        }
+        return true;
       });
       if (invincible > 0) invincible -= dt;
       bugs.forEach(function(b){
@@ -2779,18 +3005,25 @@
       else frame += dt;
       drawRunner();
     })(performance.now());
+    function startRun(){
+      reset(); started = true; running = true;
+      startBtn.textContent = "Pause";
+      factEl.textContent = "Rolling — nice and steady. Hop for the golden skill orbs, stay clear of the red bugs.";
+      rc.focus({ preventScroll: true });
+    }
     startBtn.addEventListener("click", function(){
       if (running){
         running = false; startBtn.textContent = "Resume";
         factEl.textContent = "Paused — press Resume when ready.";
+      } else if (!started || over){
+        startRun(); /* fresh game, from the beginning */
       } else {
-        if (over || score === 0 && lives === 3 && frame > 2 && nextSkill === 0) reset();
-        if (over) reset();
         running = true; startBtn.textContent = "Pause";
-        factEl.textContent = "Rolling — nice and steady. Hop for the golden skill orbs, stay clear of the red bugs.";
+        factEl.textContent = "Rolling again — hop for the golden skill orbs, stay clear of the red bugs.";
         rc.focus({ preventScroll: true });
       }
     });
+    document.getElementById("runAgain").addEventListener("click", startRun);
     document.getElementById("runJump").addEventListener("click", function(){
       if (!running && !over) startBtn.click(); else jumpR();
     });
@@ -2822,21 +3055,25 @@
         memMovesEl = document.getElementById("memMoves"),
         memTimeEl = document.getElementById("memTime");
     var firstCard = null, memLock = false, memMatched = 0, memMoves = 0,
-        memStart = null, memTimer = null;
+        memStart = null, memTimer = null, memElapsedMs = 0;
 
     function fmtTime(sec){
       return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
     }
     function tickMem(){
-      if (memStart) memTimeEl.textContent = fmtTime(Math.floor((Date.now() - memStart) / 1000));
+      if (!memStart) return;
+      memElapsedMs += 500;
+      memTimeEl.textContent = fmtTime(Math.floor(memElapsedMs / 1000));
     }
     function updateMemHud(){
       memScoreEl.textContent = memMatched + "/" + memPairs.length;
       memMovesEl.textContent = memMoves;
     }
     function dealMem(){
+      hideEnding("mem");
       firstCard = null; memLock = false; memMatched = 0; memMoves = 0; memStart = null;
       clearInterval(memTimer); memTimer = null;
+      memElapsedMs = 0;
       memTimeEl.textContent = "0:00";
       updateMemHud();
       var deck = memPairs.concat(memPairs).slice();
@@ -2850,6 +3087,7 @@
         btn.type = "button";
         btn.className = "mem-card";
         btn.setAttribute("data-pair", pair.id);
+        btn.setAttribute("data-idx", String(idx + 1));
         btn.setAttribute("aria-label", "Face-down card " + (idx + 1) + ". Activate to flip.");
         btn.setAttribute("aria-pressed", "false");
         btn.innerHTML =
@@ -2878,8 +3116,23 @@
           b.setAttribute("aria-label", pair.label + " — matched pair.");
         });
         if (memMatched === memPairs.length){
-          clearInterval(memTimer); tickMem();
+          clearInterval(memTimer);
+          memTimeEl.textContent = fmtTime(Math.floor(memElapsedMs / 1000));
           memFact.textContent = "You matched the whole twin in " + memMoves + " moves (" + memTimeEl.textContent + ") — that's Jishnu S: digital twins, XR, AI and 500+ engineers mentored. Imagine him on your team.";
+          var rating = memMoves <= 8 ? "Twin Master 🏆" : (memMoves <= 12 ? "Sharp Memory ⭐" : "Twin Builder 🛠️");
+          document.getElementById("memEndBubble").textContent = "Every pair matched! 🎉";
+          document.getElementById("memEndTitle").textContent = "🏆 Twin Match complete!";
+          document.getElementById("memEndMsg").textContent =
+            "You unlocked the whole story: Omniverse digital twins, AeroVerse XR, Isaac Sim robotics, Unity XR, an MCA in AI, and 500+ engineers mentored. That's Jishnu S — imagine him on your team.";
+          endStats("mem", [
+            [memMatched + "/" + memPairs.length, "Pairs"],
+            [String(memMoves), "Moves"],
+            [memTimeEl.textContent, "Time"],
+            [rating, "Rating"]
+          ]);
+          endChips("mem", memPairs.map(function(pr){ return [pr.sym + " " + pr.label, false]; }));
+          /* let the last pair's pop land before the celebration covers it */
+          setTimeout(function(){ showEnding("mem", true); }, 750);
         } else {
           memFact.textContent = pair.fact;
         }
@@ -2890,15 +3143,21 @@
           [first.btn, btn].forEach(function(b){
             b.classList.remove("flipped");
             b.setAttribute("aria-pressed", "false");
-            b.setAttribute("aria-label", "Face-down card. Activate to flip.");
+            b.setAttribute("aria-label", "Face-down card " + b.getAttribute("data-idx") + ". Activate to flip.");
           });
           memLock = false;
         }, 900);
       }
     }
-    document.getElementById("memRestart").addEventListener("click", function(){
+    function restartMem(){
       dealMem();
       memFact.textContent = "Fresh shuffle! Tap any two cards — match all 6 pairs to win.";
+    }
+    document.getElementById("memRestart").addEventListener("click", restartMem);
+    document.getElementById("memAgain").addEventListener("click", function(){
+      restartMem();
+      var first = memGrid.querySelector(".mem-card");
+      if (first) first.focus({ preventScroll: true });
     });
     dealMem();
   }
@@ -2919,6 +3178,73 @@
     }
     track.innerHTML = html;
   }
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= SCROLL MOTION =================
+     Keyframe entrances (blur / flip / slide) fired by .shown.
+     Three independent triggers — IntersectionObserver, scroll/wheel
+     position checks, and a slow interval sweep — so an entrance
+     cannot get stuck on desktop or mobile. Elements reset once
+     fully below the fold, so scrolling back down replays them. */
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-anim]"));
+  /* stagger siblings that enter together */
+  els.forEach(function(el){
+    var sibs = el.parentElement
+      ? Array.prototype.slice.call(el.parentElement.querySelectorAll(":scope > [data-anim]"))
+      : [el];
+    var i = sibs.indexOf(el);
+    el.style.setProperty("--d", (Math.min(i < 0 ? 0 : i, 6) * 95) + "ms");
+  });
+  function show(el){
+    if (el.classList.contains("shown")) return;
+    el.classList.add("shown");
+    var delay = parseInt(el.style.getPropertyValue("--d"), 10) || 0;
+    setTimeout(function(){
+      if (el.classList.contains("shown")) el.classList.add("anim-done");
+    }, 1250 + delay);
+  }
+  if (reduced || !document.documentElement.classList.contains("anim")){
+    els.forEach(function(el){ el.classList.add("shown", "anim-done"); });
+  } else {
+    function checkAnims(){
+      var h = window.innerHeight || document.documentElement.clientHeight;
+      els.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < h * 0.92 && r.bottom > 0) show(el);
+        else if (r.bottom <= -40) el.classList.add("shown", "anim-done"); /* jumped past: never blank */
+        else if (r.top > h + 80) el.classList.remove("shown", "anim-done"); /* replay on the way back down */
+      });
+    }
+    if ("IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) show(e.target); });
+      }, { threshold: 0.04, rootMargin: "0px 0px -4% 0px" });
+      els.forEach(function(el){ io.observe(el); });
+    }
+    var animTick = false;
+    function queueCheck(){
+      if (animTick) return; animTick = true;
+      requestAnimationFrame(function(){ animTick = false; checkAnims(); });
+    }
+    window.addEventListener("scroll", queueCheck, { passive: true });
+    window.addEventListener("wheel", queueCheck, { passive: true });
+    window.addEventListener("touchmove", queueCheck, { passive: true });
+    window.addEventListener("resize", queueCheck);
+    window.addEventListener("load", queueCheck);
+    setInterval(checkAnims, 900); /* belt and braces: nothing stays hidden */
+    requestAnimationFrame(checkAnims);
+    setTimeout(checkAnims, 150);
+    setTimeout(checkAnims, 650);
+  }
+  /* only now is the reveal system proven alive; if anything above
+     threw, the head failsafe reveals every component instead */
+  window.__animReady = true;
 })();
 </script>
 
@@ -2984,16 +3310,27 @@
          last card rolls forward onto the first instead of rewinding */
       var base = wrapIndex(i, n);
       target = base + Math.round((target - base) / n) * n;
+      if (mouseNorm !== null){ anchorNorm = mouseNorm; anchorTarget = target; }
       if (reduced){ pos = target; render(); }
     }
+    var tilt = 0, tiltTarget = 0, hovering = false;
     (function loop(){
       requestAnimationFrame(loop);
+      var dirty = false;
       if (!dragging && Math.abs(target - pos) > 0.0005){
-        pos += (target - pos) * 0.11;
+        pos += (target - pos) * 0.14;
         if (Math.abs(target - pos) <= 0.0005) pos = target;
-        render();
+        dirty = true;
       }
-      if (!dragging && pos === target){
+      if (Math.abs(tiltTarget - tilt) > 0.01){
+        tilt += (tiltTarget - tilt) * 0.12;
+        viewport.style.transform = "rotateY(" + tilt.toFixed(3) + "deg)";
+      } else if (tilt !== tiltTarget){
+        tilt = tiltTarget;
+        viewport.style.transform = tilt ? "rotateY(" + tilt + "deg)" : "";
+      }
+      if (dirty) render();
+      if (!dragging && !hovering && pos === target){
         /* settled: fold whole laps back into [0, n) — visually identical,
            keeps the numbers small however long someone spins it */
         var n = visible().length;
@@ -3003,24 +3340,48 @@
         }
       }
     })();
-    /* Mouse-move drive (desktop): simply moving the mouse across the
-       carousel shifts it — no press needed. Drag/swipe still works,
-       with much higher sensitivity so a short drag goes far. */
-    var hoverX = null, hoverSnap = null, dragFactor = 1.9;
+    /* Mouse-position drive (desktop): the carousel follows WHERE the
+       mouse is, no press needed. Sweeping the cursor across the Work
+       section scrubs through ~5 projects, the whole ring tilts toward
+       the cursor, and it settles onto the nearest project when the
+       mouse stops or leaves. Drag/swipe still works on top of this. */
+    var mouseNorm = null, anchorNorm = null, anchorTarget = 0;
+    var hoverSnap = null, dragFactor = 1.9;
+    var SCRUB_RANGE = 5; /* projects travelled across one full sweep */
     function snapSoon(ms){
       clearTimeout(hoverSnap);
       hoverSnap = setTimeout(function(){
-        if (!dragging) target = Math.round(target);
+        if (dragging) return;
+        target = Math.round(target);
+        /* re-anchor so the next mouse move continues from the settled
+           card instead of jumping back to the pre-snap position */
+        if (mouseNorm !== null){ anchorNorm = mouseNorm; anchorTarget = target; }
       }, ms);
     }
-    viewport.addEventListener("pointerenter", function(e){
-      if (e.pointerType === "mouse") hoverX = e.clientX;
-    });
-    viewport.addEventListener("pointerleave", function(e){
-      if (e.pointerType === "mouse" && !dragging){ hoverX = null; snapSoon(60); }
-    });
+    var workSec = document.getElementById("work");
+    if (workSec && !reduced){
+      workSec.addEventListener("pointerenter", function(e){
+        if (e.pointerType !== "mouse") return;
+        hovering = true; anchorNorm = null; /* first move anchors, no jump */
+      });
+      workSec.addEventListener("pointermove", function(e){
+        if (e.pointerType !== "mouse" || dragging) return;
+        hovering = true;
+        mouseNorm = Math.max(0, Math.min(1, e.clientX / (window.innerWidth || 1)));
+        if (anchorNorm === null){ anchorNorm = mouseNorm; anchorTarget = target; }
+        /* content follows the cursor: mouse right -> ring rolls right */
+        target = anchorTarget - (mouseNorm - anchorNorm) * SCRUB_RANGE;
+        tiltTarget = (mouseNorm - 0.5) * -6; /* ring tilts toward cursor */
+        snapSoon(1500);
+      });
+      workSec.addEventListener("pointerleave", function(e){
+        if (e.pointerType !== "mouse") return;
+        hovering = false; mouseNorm = null; anchorNorm = null; tiltTarget = 0;
+        if (!dragging) snapSoon(80);
+      });
+    }
     viewport.addEventListener("pointerdown", function(e){
-      dragging = true; moved = 0; vel = 0;
+      dragging = true; moved = 0; vel = 0; anchorNorm = null;
       clearTimeout(hoverSnap);
       dragFactor = e.pointerType === "mouse" ? 2.1 : 1.7;
       startX = lastX = e.clientX; startPos = pos; lastT = performance.now();
@@ -3028,16 +3389,7 @@
     });
     viewport.addEventListener("pointermove", function(e){
       var st = step() || 1;
-      if (!dragging){
-        if (e.pointerType !== "mouse" || reduced) return;
-        if (hoverX === null){ hoverX = e.clientX; return; }
-        var mdx = e.clientX - hoverX; hoverX = e.clientX;
-        if (mdx !== 0){
-          target -= mdx * 2.4 / st; /* mouse travel -> carousel travel, amplified */
-          snapSoon(950);
-        }
-        return;
-      }
+      if (!dragging) return; /* mouse scrub is handled on the section */
       var dx = e.clientX - startX; moved = Math.max(moved, Math.abs(dx));
       var now = performance.now(), dt = Math.max(now - lastT, 1);
       vel = (e.clientX - lastX) / dt; lastX = e.clientX; lastT = now;
@@ -3046,7 +3398,7 @@
     });
     function endDrag(e){
       if (!dragging) return; dragging = false;
-      hoverX = e && e.clientX != null ? e.clientX : null;
+      anchorNorm = null; /* next mouse move re-anchors from here */
       var st = step() || 1;
       if (moved < 6){
         var card = e.target.closest ? e.target.closest(".card") : null;
@@ -3067,68 +3419,15 @@
     document.getElementById("carNext").addEventListener("click", function(){ goTo(Math.round(target) + 1); });
     document.querySelectorAll(".filter").forEach(function(btn){
       btn.addEventListener("click", function(){
-        pos = target = 0; buildDots(); render();
+        pos = target = 0;
+        if (mouseNorm !== null){ anchorNorm = mouseNorm; anchorTarget = 0; }
+        buildDots(); render();
       });
     });
     var rT; window.addEventListener("resize", function(){ clearTimeout(rT); rT = setTimeout(render, 80); });
     buildDots(); render();
   }
 
-  /* ================= SCROLL MOTION =================
-     IntersectionObserver plus a scroll-position fallback, so reveals
-     fire reliably on desktop (wheel/trackpad) as well as mobile.
-     Elements reset once fully below the fold, so scrolling back down
-     replays their blur / flip / slide entrance. */
-  var els = Array.prototype.slice.call(document.querySelectorAll("[data-anim]"));
-  [".stats-in", ".rows", ".skill-groups", ".cert-grid", ".hero-in"].forEach(function(sel){
-    var box = document.querySelector(sel); if (!box) return;
-    Array.prototype.forEach.call(box.children, function(child, i){
-      if (child.hasAttribute("data-anim")) child.style.setProperty("--d", (i * 110) + "ms");
-    });
-  });
-  function show(el){
-    if (el.classList.contains("shown")) return;
-    el.classList.add("shown");
-    var delay = parseInt(getComputedStyle(el).getPropertyValue("--d")) || 0;
-    setTimeout(function(){
-      if (el.classList.contains("shown")) el.classList.add("anim-done");
-    }, 1150 + delay);
-  }
-  function resetEl(el){
-    el.classList.remove("shown", "anim-done");
-  }
-  if (reduced || !document.documentElement.classList.contains("anim")){
-    els.forEach(function(el){ el.classList.add("shown", "anim-done"); });
-  } else {
-    var vh = function(){ return window.innerHeight || document.documentElement.clientHeight; };
-    function checkAnims(){
-      var h = vh();
-      els.forEach(function(el){
-        var r = el.getBoundingClientRect();
-        if (r.top < h * 0.94 && r.bottom > 0) show(el);
-        else if (r.bottom <= -40) el.classList.add("shown", "anim-done"); /* jumped past it: never leave it blank */
-        else if (r.top > h + 60) resetEl(el);
-      });
-    }
-    if ("IntersectionObserver" in window){
-      var io = new IntersectionObserver(function(entries){
-        entries.forEach(function(e){
-          if (e.isIntersecting) show(e.target);
-        });
-      }, { threshold: 0.06, rootMargin: "0px 0px -3% 0px" });
-      els.forEach(function(el){ io.observe(el); });
-    }
-    var animTick = false;
-    function queueCheck(){
-      if (animTick) return; animTick = true;
-      requestAnimationFrame(function(){ animTick = false; checkAnims(); });
-    }
-    window.addEventListener("scroll", queueCheck, { passive: true });
-    window.addEventListener("resize", queueCheck);
-    window.addEventListener("load", queueCheck);
-    requestAnimationFrame(checkAnims);
-    setTimeout(checkAnims, 350);
-  }
 })();
 </script>
 </body>
