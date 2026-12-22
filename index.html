@@ -18,7 +18,7 @@
     --bg:#06080c; --bg2:#090d13; --panel:#0c1119; --panel2:#101722;
     --line:#1c2534; --line2:#27334a;
     --text:#eef2f8; --muted:#9aa7ba; --faint:#66738a;
-    --green:#ff5c28; --green-dim:#5da323; --cyan:#ffb59d; --amber:#f5b84c;
+    --green:#c9a86a; --green-dim:#5da323; --cyan:#d8c7ae; --amber:#f5b84c;
     --radius:18px;
   }
   *{box-sizing:border-box}
@@ -82,7 +82,7 @@
     background:rgba(9,13,19,.65);
   }
   .stage-head .led{width:9px;height:9px;border-radius:50%;background:#2c3a4f}
-  .stage-head .led.on{background:var(--green);box-shadow:0 0 8px rgba(255,92,40,.8)}
+  .stage-head .led.on{background:var(--green);box-shadow:0 0 8px rgba(201,168,106,.8)}
   .stage-head .spacer{flex:1}
   #char3d{display:block;width:100%;height:400px;cursor:grab;touch-action:pan-y;outline:none}
   #char3d:active{cursor:grabbing}
@@ -145,8 +145,8 @@
     border:1px solid #2c451c;background:rgba(20,36,12,.55);color:#c6efa4;
     font-size:.85rem;font-weight:600;margin-bottom:26px;
   }
-  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(255,92,40,.5);animation:pulse 2.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,40,.45)}70%{box-shadow:0 0 0 9px rgba(255,92,40,0)}100%{box-shadow:0 0 0 0 rgba(255,92,40,0)}}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(201,168,106,.5);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,168,106,.45)}70%{box-shadow:0 0 0 9px rgba(201,168,106,0)}100%{box-shadow:0 0 0 0 rgba(201,168,106,0)}}
   h1{font-size:clamp(2.35rem,5.4vw,3.55rem);font-weight:800}
   h1 .role{display:block;font-size:clamp(1.35rem,3.6vw,2.05rem);font-weight:700;color:var(--green);margin-top:14px;letter-spacing:-.015em}
   .lede{color:var(--muted);font-size:1.13rem;max-width:620px;margin:22px 0 0}
@@ -308,7 +308,7 @@
   }
   .contact::after{
     content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,92,40,.16),transparent 68%);pointer-events:none;
+    background:radial-gradient(circle,rgba(201,168,106,.16),transparent 68%);pointer-events:none;
   }
   .contact h2{max-width:560px}
   .contact p{color:var(--muted);max-width:560px;margin:16px 0 0;font-size:1.05rem}
@@ -371,7 +371,7 @@
     position:absolute;left:-10px;bottom:6px;z-index:0;pointer-events:none;user-select:none;
     font-family:"Clash Display","General Sans",sans-serif;font-weight:800;letter-spacing:-.04em;line-height:.9;
     font-size:clamp(4.5rem,13vw,11rem);color:transparent;
-    -webkit-text-stroke:1.5px rgba(255,92,40,.13);
+    -webkit-text-stroke:1.5px rgba(201,168,106,.13);
   }
   .sticker{
     position:absolute;top:52px;right:14px;z-index:4;transform:rotate(7deg);
@@ -403,17 +403,17 @@
     position:absolute;inset:0;pointer-events:none;
     background-image:
       radial-gradient(1.5px 1.5px at 12% 22%,rgba(238,242,248,.55),transparent 60%),
-      radial-gradient(1px 1px at 28% 68%,rgba(255,140,90,.5),transparent 60%),
+      radial-gradient(1px 1px at 28% 68%,rgba(216,199,174,.5),transparent 60%),
       radial-gradient(1.5px 1.5px at 46% 14%,rgba(238,242,248,.4),transparent 60%),
-      radial-gradient(1px 1px at 63% 42%,rgba(255,92,40,.45),transparent 60%),
+      radial-gradient(1px 1px at 63% 42%,rgba(201,168,106,.45),transparent 60%),
       radial-gradient(1.5px 1.5px at 78% 18%,rgba(238,242,248,.5),transparent 60%),
-      radial-gradient(1px 1px at 88% 58%,rgba(255,140,90,.45),transparent 60%),
+      radial-gradient(1px 1px at 88% 58%,rgba(216,199,174,.45),transparent 60%),
       radial-gradient(1px 1px at 36% 86%,rgba(238,242,248,.35),transparent 60%),
       radial-gradient(1.5px 1.5px at 94% 84%,rgba(245,184,76,.4),transparent 60%);
   }
   @media(hover:hover){
     h1{transition:text-shadow .25s ease}
-    h1:hover{text-shadow:3px 0 rgba(255,140,90,.55),-3px 0 rgba(242,109,109,.5)}
+    h1:hover{text-shadow:3px 0 rgba(216,199,174,.55),-3px 0 rgba(242,109,109,.5)}
   }
   .transmission{
     font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;
@@ -486,7 +486,7 @@
     --bg:#ffffff; --bg2:#fff6ef; --panel:#fff6ef; --panel2:#ffe9da;
     --line:#f0dccb; --line2:#e3c9b2;
     --text:#171310; --muted:#5d5348; --faint:#96887a;
-    --green:#ff5c28; --green-dim:#d9480f; --cyan:#c2410c; --amber:#ff8a3d;
+    --green:#c9a86a; --green-dim:#d9480f; --cyan:#c2410c; --amber:#c9a86a;
     --ink:#171310; --peach:#fff1e6; --cream:#f6f1e7; --radius:22px;
   }
   body{
@@ -519,22 +519,22 @@
   .nav-links a{color:var(--muted);font-family:"Archivo",sans-serif;font-weight:600}
   .nav-links a:hover{color:var(--ink);background:var(--peach)}
   .nav-cta{background:var(--green);color:#171310 !important;border-radius:999px}
-  .nav-cta:hover{background:#ff7445 !important}
+  .nav-cta:hover{background:#2b241e !important}
 
   header.hero{border-bottom:none}
   #scene{opacity:.85}
   .hero-fade{background:
     linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.82) 46%,rgba(255,255,255,.25) 100%),
     linear-gradient(0deg,#fff 0%,transparent 26%)}
-  .hero-ghost{-webkit-text-stroke:1.5px rgba(255,92,40,.20)}
+  .hero-ghost{-webkit-text-stroke:1.5px rgba(201,168,106,.20)}
   .hero-dust{display:none}
   h1:hover{text-shadow:none}
-  .status{border-color:#ffc9ae;background:#fff1e6;color:#9a3405}
-  .status .dot{background:var(--green);box-shadow:0 0 0 0 rgba(255,92,40,.5)}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,40,.45)}70%{box-shadow:0 0 0 9px rgba(255,92,40,0)}100%{box-shadow:0 0 0 0 rgba(255,92,40,0)}}
+  .status{border-color:#e6ddd0;background:#fff1e6;color:#171310}
+  .status .dot{background:var(--green);box-shadow:0 0 0 0 rgba(201,168,106,.5)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,168,106,.45)}70%{box-shadow:0 0 0 9px rgba(201,168,106,0)}100%{box-shadow:0 0 0 0 rgba(201,168,106,0)}}
   .btn{border-radius:999px;font-weight:700}
   .btn-primary{background:var(--green);color:#171310}
-  .btn-primary:hover{background:#ff7445}
+  .btn-primary:hover{background:#2b241e}
   .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line2)}
   .btn-ghost:hover{border-color:var(--ink);background:#fff}
 
@@ -543,7 +543,7 @@
     border:1px solid #171310;border-radius:26px;box-shadow:0 34px 70px rgba(23,19,16,.28)}
   .stage-head{color:#cbb9a8;background:rgba(23,19,16,.7);border-bottom-color:#33291f}
   .stage-head .led{background:#4a3a2c}
-  .stage-head .led.on{background:var(--green);box-shadow:0 0 8px rgba(255,92,40,.85)}
+  .stage-head .led.on{background:var(--green);box-shadow:0 0 8px rgba(201,168,106,.85)}
   .sticker{background:var(--green);color:#171310}
   .speech{background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.35)}
   .stage-controls{background:rgba(23,19,16,.7);border-top-color:#33291f}
@@ -659,8 +659,8 @@
   .cert-card p{color:var(--muted)} .cert-card .seal{color:var(--green-dim)}
   .cert-card:nth-child(2){background:#171310;border-color:#171310;color:#f6f1e7}
   .cert-card:nth-child(2) p{color:#c9bba9}
-  .cert-card:nth-child(2) .issuer{color:#ffb59d}
-  .cert-card:nth-child(2) .seal{color:#ffb59d}
+  .cert-card:nth-child(2) .issuer{color:#d8c7ae}
+  .cert-card:nth-child(2) .seal{color:#d8c7ae}
   .cert-card:nth-child(3){background:var(--green);border-color:var(--green);color:#171310}
   .cert-card:nth-child(3) p{color:rgba(23,19,16,.72)}
   .cert-card:nth-child(3) .issuer,.cert-card:nth-child(3) .seal{color:#171310}
@@ -679,7 +679,7 @@
   .quiz-progress{background:var(--panel2)} .quiz-progress i{background:var(--green)}
   .quiz-opt{background:#fff;border-color:var(--line2);color:var(--ink);border-radius:18px}
   .quiz-opt:hover:not(:disabled){border-color:var(--ink)}
-  .quiz-opt.right{background:#ffe9da;border-color:var(--green);color:#9a3405}
+  .quiz-opt.right{background:#ffe9da;border-color:var(--green);color:#171310}
   .quiz-opt.wrong{background:#fde8e8;border-color:#e05252;color:#8f1d1d}
   .quiz-why{color:var(--muted)} .quiz-why b{color:var(--ink)}
   /* memory match game */
@@ -701,7 +701,7 @@
   .mem-card:hover:not(:disabled) .mem-front{border-color:var(--green)}
   .mem-eyes{display:flex;gap:10px}
   .mem-eyes i{width:17px;height:17px;border-radius:50%;background:#14202e;border:3px solid #c75b26;position:relative}
-  .mem-eyes i::after{content:"";position:absolute;left:4px;top:3px;width:5px;height:5px;border-radius:50%;background:#ffb59d}
+  .mem-eyes i::after{content:"";position:absolute;left:4px;top:3px;width:5px;height:5px;border-radius:50%;background:#d8c7ae}
   .mem-front b{font-size:1.05rem;letter-spacing:.14em;color:#f2b233}
   .mem-back{background:var(--peach);border:2px solid var(--line2);color:var(--ink);transform:rotateY(180deg)}
   .mem-sym{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;
@@ -711,7 +711,7 @@
   @media(max-width:640px){.mem-label{font-size:.82rem}}
   .mem-card.matched{cursor:default}
   .mem-card.matched .mem-back{background:#ffe9da;border-color:var(--green);
-    box-shadow:0 0 0 3px rgba(255,92,40,.35),0 12px 24px rgba(255,92,40,.22)}
+    box-shadow:0 0 0 3px rgba(201,168,106,.35),0 12px 24px rgba(201,168,106,.22)}
   @keyframes memPop{0%{transform:rotateY(180deg) scale(1)}45%{transform:rotateY(180deg) scale(1.09)}100%{transform:rotateY(180deg) scale(1)}}
   .mem-card.matched .mem-inner{animation:memPop .45s ease}
   @media(prefers-reduced-motion:reduce){.mem-inner{transition:none}.mem-card.matched .mem-inner{animation:none}}
@@ -1033,6 +1033,160 @@
     .orbit-visit.play .orbit-bubble{animation:none;opacity:1}
     .orbit-visit.play .orbit-body,.orbit-visit.play .wave-arm,.orbit-visit.play .tread-dot{animation:none}
   }
+
+  /* ================================================================
+     PROFESSIONAL NEUTRAL LAYER + desktop fixes
+     Orange blocks/tags removed: ink / cream / warm grey, brass only
+     as a tiny accent (robot keeps his mustard WALL-E colours).
+     ================================================================ */
+  :root{
+    --bg2:#faf7f1; --panel:#f7f3ec; --panel2:#efe8dc;
+    --line:#e6ddd0; --line2:#d8cbb8;
+    --green:#171310; --green-dim:#6b5d4f; --cyan:#8a7a68; --amber:#a87b24;
+    --peach:#f7f3ec; --cream:#f6f1e7;
+  }
+  ::selection{background:#171310;color:#f6f1e7}
+  body{background-image:radial-gradient(#e7ded2 1.25px,transparent 1.35px)}
+  .hero-ghost{-webkit-text-stroke:1.5px rgba(23,19,16,.10)}
+  h1 .h1-bar{background:#171310}
+  .status{border-color:var(--line2);background:#f7f3ec;color:#4a4036}
+  .brand .mark{background:#171310;border-color:#171310;color:#f6f1e7}
+  .nav-cta{background:#171310;color:#f6f1e7 !important}
+  .nav-cta:hover{background:#2b241e !important}
+  .btn-primary{background:#171310;color:#f6f1e7}
+  .btn-primary:hover{background:#2b241e}
+  .filter[aria-pressed="true"]{background:#171310;border-color:#171310;color:#f6f1e7}
+  .stage-head .led.on{background:#c9a86a;box-shadow:0 0 8px rgba(201,168,106,.8)}
+  .sticker{background:#171310;color:#f6f1e7}
+  .ctl:active,.ctl.held{background:#f6f1e7;border-color:#f6f1e7;color:#171310}
+  .sound-btn[aria-pressed="true"]{background:#f6f1e7;border-color:#f6f1e7;color:#171310}
+  #char3d:focus-visible{box-shadow:inset 0 0 0 2px #f6f1e7}
+  .car-viewport:focus-visible{box-shadow:inset 0 0 0 2px #171310}
+  @media(hover:hover){.car-viewport{cursor:ew-resize}.car-viewport:active{cursor:grabbing}}
+
+  /* marquee: ink band instead of orange */
+  .marquee{background:#171310}
+  .marquee span{color:#f6f1e7}
+  .marquee span.outline{color:transparent;-webkit-text-stroke:1.6px #f6f1e7}
+  .marquee i{color:#c9a86a}
+
+  /* project tags / chips: neutral */
+  .vp-tag{background:rgba(23,19,16,.88);border-color:rgba(246,241,231,.35);color:#f6f1e7}
+  .tag{background:#f6f1e7;border-color:var(--line);color:#5d5348}
+  .chip.hot{background:#171310;border-color:#171310;color:#f6f1e7}
+  .car-btn:hover{background:#171310;border-color:#171310;color:#f6f1e7}
+  .car-dot{background:#ddd2c2}
+  .car-dot[aria-current="true"]{background:#171310}
+
+  /* certifications: uniform neutral cards */
+  .cert-card,.cert-card:nth-child(2),.cert-card:nth-child(3),.cert-card:nth-child(4){
+    background:#fff;border-color:var(--line);color:var(--ink);
+  }
+  .cert-card p,.cert-card:nth-child(2) p,.cert-card:nth-child(3) p{color:var(--muted)}
+  .cert-card .issuer,.cert-card:nth-child(2) .issuer,.cert-card:nth-child(3) .issuer{color:var(--faint)}
+  .cert-card .seal,.cert-card:nth-child(2) .seal,.cert-card:nth-child(3) .seal{color:#6b5d4f}
+  .cert-card .issuer time,.cert-card:nth-child(3) .issuer time{color:var(--faint)}
+
+  /* games: neutral facts / states */
+  .game-fact{background:#f7f3ec;border-color:var(--line);color:#4a4036}
+  .quiz-opt.right{background:#f7f3ec;border-color:#171310;color:#171310}
+  .mem-card.matched .mem-back{background:#f7f3ec;border-color:#171310;box-shadow:0 0 0 3px rgba(23,19,16,.18),0 12px 24px rgba(23,19,16,.14)}
+  .mem-card:hover:not(:disabled) .mem-front{border-color:#c9a86a}
+
+  /* contact: ink block instead of full orange */
+  .contact{background:#171310;border-color:#171310;color:#f6f1e7}
+  .contact::after{background:radial-gradient(circle,rgba(246,241,231,.14),transparent 68%)}
+  .contact h2{color:#f6f1e7}
+  .contact h2 em{color:#d8c7ae}
+  .contact p{color:rgba(246,241,231,.72)}
+  .contact .btn-primary{background:#f6f1e7;color:#171310}
+  .contact .btn-primary:hover{background:#fff}
+  .contact .btn-ghost{background:transparent;border-color:rgba(246,241,231,.45);color:#f6f1e7}
+  .contact .btn-ghost:hover{border-color:#f6f1e7;background:rgba(246,241,231,.12)}
+  .contact .transmission{color:rgba(246,241,231,.5)}
+  .contact .transmission b{color:#f6f1e7}
+  footer{padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+  /* ---------- compact About ---------- */
+  #about{padding:46px 0 8px}
+  #about h2{font-size:clamp(1.9rem,4vw,2.4rem)}
+  #about .sec-sub{margin-top:6px}
+  #about .about-grid{margin-top:22px;gap:16px;grid-template-columns:.82fr 1.18fr}
+  #about .player-card{padding:20px 22px}
+  #about .player-card .pc-top{margin-bottom:12px;gap:12px}
+  #about .player-card .avatar{width:48px;height:48px;border-radius:12px;font-size:.95rem}
+  #about .player-card .pc-name{font-size:1.1rem}
+  #about .pc-row{padding:8px 0;font-size:.9rem}
+  #about .about-copy{padding:20px 24px}
+  #about .about-copy p{font-size:.98rem;line-height:1.62;margin-bottom:12px}
+  @media(max-width:860px){#about .about-grid{grid-template-columns:1fr}}
+  @media(max-width:640px){
+    #about{padding:38px 0 4px}
+    #about .player-card,#about .about-copy{padding:18px 19px}
+  }
+
+  /* ---------- stronger desktop scroll entrances ---------- */
+  html.anim [data-anim]{
+    transition:opacity 1.05s cubic-bezier(.22,1,.36,1),transform 1.05s cubic-bezier(.22,1,.36,1),filter 1.05s cubic-bezier(.22,1,.36,1);
+    transition-delay:var(--d,0ms);
+  }
+  html.anim [data-anim="blur"]{filter:blur(18px);transform:translateY(38px) scale(.982)}
+  html.anim [data-anim="flip"]{transform:perspective(1000px) rotateX(60deg) translateY(42px)}
+  html.anim [data-anim="slide-up"]{transform:translateY(56px)}
+  @media(min-width:641px){
+    html.anim [data-anim="slide-l"]{transform:translateX(-76px)}
+    html.anim [data-anim="slide-r"]{transform:translateX(76px)}
+  }
+  html.anim [data-anim].shown{opacity:1;filter:none;transform:none}
+
+  /* ---------- persistent bottom blur while scrolling ---------- */
+  .bottom-blur{
+    position:fixed;left:0;right:0;bottom:0;z-index:65;pointer-events:none;
+    height:clamp(64px,12vh,112px);
+    background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.42) 72%,rgba(255,255,255,.66) 100%);
+    -webkit-backdrop-filter:blur(16px) saturate(1.08);
+    backdrop-filter:blur(16px) saturate(1.08);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.55) 45%,#000 82%);
+    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.55) 45%,#000 82%);
+  }
+  @media(max-width:640px){.bottom-blur{height:72px}}
+  @media(prefers-reduced-transparency:reduce){.bottom-blur{display:none}}
+
+  /* ---------- ORBIT footer visit: bigger, above the blur, longer wave ---------- */
+  .orbit-visit{z-index:90;width:118px;bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .orbit-visit .orbit-bubble{left:90px;bottom:98px}
+  .orbit-visit.play{animation:orbitVisit 6.2s cubic-bezier(.45,0,.25,1) forwards}
+  .orbit-visit.play .orbit-bubble{animation:orbitBubble 6.2s ease forwards}
+  .orbit-visit.play .wave-arm{animation:orbitWave 6.2s ease-in-out forwards}
+  @keyframes orbitVisit{
+    0%{opacity:1;transform:translateX(-170px)}
+    20%{opacity:1;transform:translateX(min(14vw,170px))}
+    24%{transform:translateX(min(14vw,170px)) rotate(-1.5deg)}
+    28%{transform:translateX(min(14vw,170px)) rotate(0deg)}
+    74%{opacity:1;transform:translateX(min(14vw,170px))}
+    100%{opacity:1;transform:translateX(calc(100vw + 70px))}
+  }
+  @keyframes orbitBubble{
+    0%,22%{opacity:0;transform:translateY(6px) scale(.94)}
+    30%,68%{opacity:1;transform:none}
+    76%,100%{opacity:0;transform:translateY(-4px)}
+  }
+  @keyframes orbitWave{
+    0%,24%{transform:rotate(0deg)}
+    32%{transform:rotate(-38deg)}40%{transform:rotate(-12deg)}
+    48%{transform:rotate(-38deg)}56%{transform:rotate(-12deg)}
+    64%{transform:rotate(-30deg)}72%,100%{transform:rotate(0deg)}
+  }
+  @media(max-width:640px){
+    .orbit-visit{width:92px}
+    .orbit-visit .orbit-bubble{left:68px;bottom:78px}
+  }
+
+  section[id],.cert-head[id]{scroll-margin-top:84px}
+  @media print{
+    html.anim [data-anim]{opacity:1 !important;transform:none !important;filter:none !important;transition:none !important}
+    .bottom-blur,.orbit-visit{display:none !important}
+  }
 </style>
 </head>
 <body>
@@ -1137,7 +1291,7 @@
       </div>
 
       <div class="carousel">
-        <div class="car-viewport" id="carViewport" tabindex="0" role="region" aria-label="Project carousel, loops endlessly. Drag, swipe, or use left and right arrow keys.">
+        <div class="car-viewport" id="carViewport" tabindex="0" role="region" aria-label="Project carousel, loops endlessly. Move your mouse across it, drag, swipe, or use left and right arrow keys.">
           <div class="grid" id="projectGrid">
 
         <!-- AeroVerse -->
@@ -1156,7 +1310,7 @@
                 <path d="M120 300 L330 250 M320 300 L430 250 M520 300 L530 250 M720 300 L630 250"/>
               </g>
               <!-- cabin window -->
-              <rect x="330" y="46" width="240" height="168" rx="84" fill="#0e2a3d" stroke="#ffb59d" stroke-width="2"/>
+              <rect x="330" y="46" width="240" height="168" rx="84" fill="#0e2a3d" stroke="#d8c7ae" stroke-width="2"/>
               <rect x="346" y="62" width="208" height="136" rx="68" fill="#123a52"/>
               <circle cx="500" cy="104" r="17" fill="#f5b84c" opacity=".9"/>
               <path d="M346 168 Q420 138 478 160 T554 152 L554 198 L346 198 Z" fill="#e8f4fb" opacity=".85"/>
@@ -1165,11 +1319,11 @@
               <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#9fd8e8">
                 <rect x="96" y="70" width="150" height="86" rx="10" fill="rgba(10,24,34,.85)" stroke="#27566b"/>
                 <text x="112" y="94">VOICE</text>
-                <path d="M112 118 q6-14 12 0 q6 14 12 0 q6-20 12 0 q6 20 12 0 q6-10 12 0" fill="none" stroke="#ffb59d" stroke-width="2"/>
+                <path d="M112 118 q6-14 12 0 q6 14 12 0 q6-20 12 0 q6 20 12 0 q6-10 12 0" fill="none" stroke="#d8c7ae" stroke-width="2"/>
                 <rect x="112" y="132" width="86" height="7" rx="3.5" fill="#27566b"/>
                 <rect x="654" y="60" width="156" height="100" rx="10" fill="rgba(10,24,34,.85)" stroke="#27566b"/>
                 <text x="670" y="84">FOR YOU</text>
-                <rect x="670" y="96" width="124" height="9" rx="4.5" fill="#ffb59d" opacity=".75"/>
+                <rect x="670" y="96" width="124" height="9" rx="4.5" fill="#d8c7ae" opacity=".75"/>
                 <rect x="670" y="114" width="96" height="9" rx="4.5" fill="#27566b"/>
                 <rect x="670" y="132" width="110" height="9" rx="4.5" fill="#27566b"/>
                 <rect x="128" y="188" width="118" height="44" rx="10" fill="rgba(10,24,34,.85)" stroke="#27566b"/>
@@ -1177,8 +1331,8 @@
                 <rect x="668" y="188" width="132" height="44" rx="10" fill="rgba(10,24,34,.85)" stroke="#27566b"/>
                 <text x="684" y="215">GESTURE ◐</text>
               </g>
-              <circle cx="450" cy="130" r="5" fill="none" stroke="#ff5c28" stroke-width="2"/>
-              <path d="M450 116 v-8 M450 144 v8 M436 130 h-8 M464 130 h8" stroke="#ff5c28" stroke-width="2"/>
+              <circle cx="450" cy="130" r="5" fill="none" stroke="#c9a86a" stroke-width="2"/>
+              <path d="M450 116 v-8 M450 144 v8 M436 130 h-8 M464 130 h8" stroke="#c9a86a" stroke-width="2"/>
             </svg>
             <span class="vp-hud">VIEWPORT · 90 FPS</span>
           </div>
@@ -1201,27 +1355,27 @@
                 <path d="M60 252 L190 200 M220 252 L270 200 M380 252 L350 200 M520 252 L430 200"/>
               </g>
               <!-- aircraft wireframe -->
-              <g fill="none" stroke="#ffb59d" stroke-width="2" stroke-linejoin="round">
+              <g fill="none" stroke="#d8c7ae" stroke-width="2" stroke-linejoin="round">
                 <path d="M110 128 Q150 108 250 104 L400 100 Q452 100 470 118 Q452 134 398 136 L250 140 Q150 144 110 128 Z"/>
                 <path d="M150 110 L128 66 L156 64 L196 104"/>
                 <path d="M262 138 L206 196 L240 198 L330 140"/>
                 <path d="M300 104 L268 60 L296 58 L348 102"/>
               </g>
-              <g fill="#0e2a3d" stroke="#ffb59d">
+              <g fill="#0e2a3d" stroke="#d8c7ae">
                 <circle cx="210" cy="120" r="5"/><circle cx="250" cy="119" r="5"/><circle cx="290" cy="118" r="5"/><circle cx="330" cy="117" r="5"/><circle cx="370" cy="116" r="5"/>
               </g>
               <!-- telemetry -->
               <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#9fd8e8">
                 <rect x="36" y="28" width="140" height="66" rx="9" fill="rgba(10,24,34,.88)" stroke="#27566b"/>
                 <text x="50" y="50">FLEET HEALTH</text>
-                <path d="M50 76 l18-10 16 6 20-16 18 8 22-12" fill="none" stroke="#ff5c28" stroke-width="2"/>
+                <path d="M50 76 l18-10 16 6 20-16 18 8 22-12" fill="none" stroke="#c9a86a" stroke-width="2"/>
                 <rect x="392" y="158" width="132" height="58" rx="9" fill="rgba(10,24,34,.88)" stroke="#27566b"/>
                 <text x="406" y="180">TURNAROUND</text>
                 <rect x="406" y="190" width="104" height="8" rx="4" fill="#27566b"/>
                 <rect x="406" y="190" width="72" height="8" rx="4" fill="#f5b84c"/>
               </g>
-              <circle cx="450" cy="118" r="4" fill="#ff5c28"/>
-              <circle cx="206" cy="196" r="4" fill="#ff5c28"/>
+              <circle cx="450" cy="118" r="4" fill="#c9a86a"/>
+              <circle cx="206" cy="196" r="4" fill="#c9a86a"/>
               <circle cx="128" cy="66" r="4" fill="#f5b84c"/>
             </svg>
             <span class="vp-hud">LIVE TELEMETRY</span>
@@ -1245,7 +1399,7 @@
                 <path d="M40 252 L180 196 M210 252 L262 196 M380 252 L346 196 M530 252 L430 196"/>
               </g>
               <!-- twin scene: factory blocks -->
-              <g stroke="#ff5c28" stroke-width="1.8" fill="rgba(255,92,40,.06)" stroke-linejoin="round">
+              <g stroke="#c9a86a" stroke-width="1.8" fill="rgba(201,168,106,.06)" stroke-linejoin="round">
                 <path d="M120 196 L120 128 L196 104 L196 172 Z"/>
                 <path d="M120 128 L196 104 L244 124 L168 148 Z"/>
                 <path d="M196 172 L196 104 L244 124 L244 196 Z"/>
@@ -1253,11 +1407,11 @@
                 <path d="M292 142 L352 122 L392 138 L332 158 Z"/>
                 <path d="M352 178 L352 122 L392 138 L392 196 Z"/>
               </g>
-              <g fill="#ff5c28">
+              <g fill="#c9a86a">
                 <circle cx="120" cy="128" r="3.5"/><circle cx="244" cy="124" r="3.5"/>
                 <circle cx="292" cy="142" r="3.5"/><circle cx="392" cy="138" r="3.5"/>
               </g>
-              <path d="M244 124 Q268 96 292 142" fill="none" stroke="#ffb59d" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <path d="M244 124 Q268 96 292 142" fill="none" stroke="#d8c7ae" stroke-width="1.6" stroke-dasharray="5 5"/>
               <!-- USD layer panel -->
               <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#c6efa4">
                 <rect x="404" y="34" width="128" height="92" rx="9" fill="rgba(12,20,8,.9)" stroke="#35541f"/>
@@ -1299,16 +1453,16 @@
               <!-- generated island -->
               <g stroke-linejoin="round">
                 <path d="M330 128 L470 128 L428 196 L372 196 Z" fill="rgba(167,139,250,.10)" stroke="#a78bfa" stroke-width="1.8"/>
-                <ellipse cx="400" cy="128" rx="70" ry="17" fill="rgba(255,92,40,.14)" stroke="#ff5c28" stroke-width="1.8"/>
+                <ellipse cx="400" cy="128" rx="70" ry="17" fill="rgba(201,168,106,.14)" stroke="#c9a86a" stroke-width="1.8"/>
                 <ellipse cx="400" cy="128" rx="44" ry="10" fill="none" stroke="#f5b84c" stroke-width="2.4" stroke-dasharray="7 6"/>
-                <path d="M356 116 l10-26 10 26 Z" fill="rgba(255,140,90,.16)" stroke="#ffb59d" stroke-width="1.6"/>
-                <path d="M424 118 l9-22 9 22 Z" fill="rgba(255,140,90,.16)" stroke="#ffb59d" stroke-width="1.6"/>
+                <path d="M356 116 l10-26 10 26 Z" fill="rgba(216,199,174,.16)" stroke="#d8c7ae" stroke-width="1.6"/>
+                <path d="M424 118 l9-22 9 22 Z" fill="rgba(216,199,174,.16)" stroke="#d8c7ae" stroke-width="1.6"/>
                 <rect x="392" y="96" width="16" height="16" rx="3" fill="none" stroke="#f5b84c" stroke-width="1.8" transform="rotate(18 400 104)"/>
               </g>
               <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#c9bdf5">
                 <rect x="40" y="150" width="168" height="62" rx="9" fill="rgba(24,18,44,.9)" stroke="#4a3d7d"/>
                 <text x="56" y="174">POST /generate</text>
-                <text x="56" y="194" fill="#ff5c28">200 · scene ready</text>
+                <text x="56" y="194" fill="#c9a86a">200 · scene ready</text>
               </g>
             </svg>
             <span class="vp-hud">UNITY ⇄ PYTHON REST</span>
@@ -1332,7 +1486,7 @@
                 <path d="M60 252 L190 202 M240 252 L272 202 M420 252 L356 202"/>
               </g>
               <!-- drone -->
-              <g stroke="#ffb59d" stroke-width="2" fill="none" stroke-linecap="round">
+              <g stroke="#d8c7ae" stroke-width="2" fill="none" stroke-linecap="round">
                 <path d="M330 78 L392 104 M392 78 L330 104"/>
                 <rect x="346" y="82" width="30" height="18" rx="6" fill="#0e2a3d"/>
                 <ellipse cx="326" cy="74" rx="26" ry="6"/>
@@ -1340,12 +1494,12 @@
                 <ellipse cx="326" cy="108" rx="22" ry="5" opacity=".55"/>
                 <ellipse cx="396" cy="108" rx="22" ry="5" opacity=".55"/>
               </g>
-              <path d="M361 100 L316 202 L406 202 Z" fill="rgba(255,140,90,.07)"/>
-              <circle cx="361" cy="91" r="4" fill="#ff5c28"/>
+              <path d="M361 100 L316 202 L406 202 Z" fill="rgba(216,199,174,.07)"/>
+              <circle cx="361" cy="91" r="4" fill="#c9a86a"/>
               <!-- players -->
               <g stroke-linejoin="round">
-                <circle cx="150" cy="138" r="15" fill="none" stroke="#ff5c28" stroke-width="2"/>
-                <path d="M128 202 v-34 a22 16 0 0 1 44 0 v34 Z" fill="rgba(255,92,40,.08)" stroke="#ff5c28" stroke-width="2"/>
+                <circle cx="150" cy="138" r="15" fill="none" stroke="#c9a86a" stroke-width="2"/>
+                <path d="M128 202 v-34 a22 16 0 0 1 44 0 v34 Z" fill="rgba(201,168,106,.08)" stroke="#c9a86a" stroke-width="2"/>
                 <circle cx="238" cy="146" r="13" fill="none" stroke="#f5b84c" stroke-width="2"/>
                 <path d="M219 202 v-29 a19 14 0 0 1 38 0 v29 Z" fill="rgba(245,184,76,.08)" stroke="#f5b84c" stroke-width="2"/>
               </g>
@@ -1367,7 +1521,7 @@
 
           </div>
         </div>
-        <p class="car-hint" aria-hidden="true" data-anim="slide-up">&bull;&nbsp; DRAG TO SPIN &nbsp;&bull;</p>
+        <p class="car-hint" aria-hidden="true" data-anim="slide-up">&bull;&nbsp; MOVE MOUSE &middot; DRAG &middot; SWIPE &nbsp;&bull;</p>
         <div class="car-controls">
           <button class="car-btn" type="button" id="carPrev" aria-label="Previous project">&#8592;</button>
           <div class="car-dots" id="carDots" role="group" aria-label="Choose project"></div>
@@ -1452,7 +1606,7 @@
   </section>
 
   <!-- ================= ABOUT ================= -->
-  <section id="about" style="padding-bottom:20px">
+  <section id="about">
     <div class="wrap">
       <div>
         <h2 data-anim="blur">About</h2>
@@ -1467,21 +1621,16 @@
               <div class="pc-class">Digital Twin &amp; Simulation Engineer</div>
             </div>
           </div>
-          <div class="pc-row"><span>Organisation</span><b>TCS Kochi · since Jul 2023</b></div>
-          <div class="pc-row"><span>Domain</span><b>Aviation · Travel &amp; Tourism</b></div>
-          <div class="pc-row"><span>Core strengths</span><b>Unity · C# · NVIDIA Omniverse / OpenUSD · Isaac Sim</b></div>
-          <div class="pc-row"><span>Programming</span><b>Python · C++ · C# · FastAPI · REST APIs</b></div>
-          <div class="pc-row"><span>Artificial intelligence</span><b>GenAI / LLM applications · AI assistants · Voice &amp; multimodal AI</b></div>
-          <div class="pc-row"><span>Mentoring</span><b>Mentored 500+ engineers</b></div>
-          <div class="pc-row"><span>Certifications</span><b>OpenAI · AMD · Google · Anthropic (2026)</b></div>
-          <div class="pc-row"><span>Companion</span><b>ORBIT · the little tread robot up top</b></div>
+          <div class="pc-row"><span>Organisation</span><b>TCS Kochi · since Jul 2023 · Aviation &amp; Travel</b></div>
+          <div class="pc-row"><span>Core strengths</span><b>Unity · C# · Omniverse / OpenUSD · Isaac Sim</b></div>
+          <div class="pc-row"><span>Programming &amp; AI</span><b>Python · C++ · FastAPI · GenAI / LLM apps · Voice &amp; multimodal AI</b></div>
+          <div class="pc-row"><span>Also</span><b>Mentored 500+ engineers · Certs: OpenAI, AMD, Google, Anthropic (2026)</b></div>
           <div class="pc-row"><span>Availability</span><b class="green">Open to roles · anywhere in India</b></div>
         </div>
         <div class="about-copy" data-anim="slide-r">
-          <p>Hello! I&rsquo;m <strong>Jishnu S</strong>, a <strong>Digital Twin &amp; Simulation Engineer</strong> based in Kochi, Kerala. For <strong>3+ years at TCS</strong> I&rsquo;ve been building real-time 3D systems for <strong>aviation and travel &amp; tourism</strong> — the kind of worlds that mirror physical systems closely enough to test decisions in them.</p>
-          <p>My core strengths sit on both sides of real-time 3D: <strong>Unity and C#</strong> for production XR applications — voice, gaze and gesture interfaces like AeroVerse, multiplayer VR, and drone simulation — and the NVIDIA stack, <strong>Omniverse, OpenUSD and Isaac Sim</strong>, with <strong>ROS 2</strong> for robotics simulation.</p>
-          <p>I program in <strong>Python and C++</strong> alongside C#, building FastAPI and REST services that connect AI to those experiences. My AI work covers <strong>generative AI and LLM applications, in-experience assistants, conversational and multimodal interfaces, and personalised recommendations</strong>. I&rsquo;m deepening that with an <strong>MCA in AI &amp; Analytics at Amrita</strong> (2025–2027), alongside my full-time role.</p>
-          <p>Along the way I&rsquo;ve <strong>mentored 500+ engineers</strong> in Unity, XR and simulation, and in 2026 picked up certifications from <strong>OpenAI, AMD, Google and Anthropic</strong>. I&rsquo;m now looking for my next role — digital twin, simulation, AI/robotics or Unity XR — <strong>anywhere in India</strong>.</p>
+          <p>I&rsquo;m <strong>Jishnu S</strong>, a <strong>Digital Twin &amp; Simulation Engineer</strong> in Kochi with <strong>3+ years at TCS</strong> building real-time 3D systems for <strong>aviation and travel &amp; tourism</strong>.</p>
+          <p>I work on both sides of real-time 3D: <strong>Unity / C#</strong> for production XR — voice, gaze and gesture interfaces, multiplayer VR, drone simulation — and the NVIDIA stack, <strong>Omniverse, OpenUSD and Isaac Sim</strong> with <strong>ROS 2</strong>. In <strong>Python and C++</strong> I build FastAPI services that connect <strong>GenAI / LLM assistants and multimodal AI</strong> to those experiences.</p>
+          <p>I&rsquo;ve <strong>mentored 500+ engineers</strong>, hold 2026 certifications from <strong>OpenAI, AMD, Google and Anthropic</strong>, and I&rsquo;m completing an <strong>MCA in AI &amp; Analytics at Amrita</strong> (2025–2027). Now looking for my next digital twin, simulation, AI/robotics or Unity XR role — <strong>anywhere in India</strong>.</p>
         </div>
       </div>
     </div>
@@ -1632,13 +1781,13 @@
 <footer id="siteFooter">
   <div class="wrap foot-in">
     <span>© 2026 Jishnu S · Kochi, Kerala</span>
-    <span class="foot-clock">KOCHI <b id="kochiTime">--:--</b> · YOUR TIME <b id="localTime">--:--</b></span>
     <span>
       <a href="#work">Work</a> · <a href="#experience">Experience</a> · <a href="mailto:j.jishnushaji07@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/jishnu-s-0b688a201" target="_blank" rel="noopener">LinkedIn</a>
     </span>
   </div>
 </footer>
 
+<div class="bottom-blur" aria-hidden="true"></div>
 <div class="orbit-visit" id="orbitVisit" aria-hidden="true">
   <div class="orbit-bubble">Thanks for visiting! 👋<br />— ORBIT</div>
   <svg class="orbit-body" viewBox="0 0 110 104" width="100%" role="img" aria-label="">
@@ -1653,17 +1802,17 @@
     <!-- body -->
     <rect x="30" y="44" width="50" height="38" rx="9" fill="#f2b233" stroke="#8a5a1d" stroke-width="3"/>
     <rect x="42" y="56" width="26" height="15" rx="4" fill="#171310"/>
-    <circle cx="55" cy="63.5" r="4.5" fill="#ff5c28"/>
+    <circle cx="55" cy="63.5" r="4.5" fill="#c9a86a"/>
     <!-- head: binocular eyes -->
     <rect x="36" y="30" width="38" height="10" rx="5" fill="#c75b26"/>
     <circle cx="43" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/>
     <circle cx="67" cy="24" r="13" fill="#f7c65c" stroke="#8a5a1d" stroke-width="3"/>
     <circle cx="43" cy="24" r="6.5" fill="#14202e"/>
     <circle cx="67" cy="24" r="6.5" fill="#14202e"/>
-    <circle cx="45.5" cy="21.5" r="2.2" fill="#ffb59d"/>
-    <circle cx="69.5" cy="21.5" r="2.2" fill="#ffb59d"/>
+    <circle cx="45.5" cy="21.5" r="2.2" fill="#d8c7ae"/>
+    <circle cx="69.5" cy="21.5" r="2.2" fill="#d8c7ae"/>
     <path d="M55 12 V4" stroke="#8a5a1d" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="55" cy="4" r="3.5" fill="#ff5c28"/>
+    <circle cx="55" cy="4" r="3.5" fill="#c9a86a"/>
     <!-- treads -->
     <rect x="24" y="80" width="62" height="19" rx="9.5" fill="#2b211a"/>
     <g fill="#f6e3bb" class="tread-dot">
@@ -1724,11 +1873,11 @@
           }
           if (r < ROWS){
             var s = pts[r + 1][c];
-            ctx.strokeStyle = "rgba(255,92,40," + (0.04 + p[2] * 0.22).toFixed(3) + ")";
+            ctx.strokeStyle = "rgba(201,168,106," + (0.04 + p[2] * 0.22).toFixed(3) + ")";
             ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(s[0], s[1]); ctx.stroke();
           }
           if ((c * 7 + r * 13) % 29 === 0 && p[2] > 0.25){
-            ctx.fillStyle = "rgba(255,92,40," + (0.25 + p[2] * 0.6).toFixed(3) + ")";
+            ctx.fillStyle = "rgba(201,168,106," + (0.25 + p[2] * 0.6).toFixed(3) + ")";
             ctx.beginPath(); ctx.arc(p[0], p[1], 1.6, 0, Math.PI * 2); ctx.fill();
           }
         }
@@ -1911,35 +2060,56 @@
     });
   }
 
-  /* ORBIT footer visit: rolls in at the bottom, waves, rolls out.
-     Repeatable each time the footer re-enters. Sound only if the
-     visitor already enabled audio with a tap (autoplay-safe) and not muted. */
+  /* ORBIT footer visit: rolls in from the side, waves, rolls out.
+     Triggers on the contact section OR footer OR reaching the page
+     bottom (whichever comes first), and replays after scrolling away. */
   var orbitVisit = document.getElementById("orbitVisit");
   var siteFooter = document.getElementById("siteFooter");
-  if (orbitVisit && siteFooter && "IntersectionObserver" in window){
-    var orbitPlaying = false, orbitTimer = null;
-    var orbitIO = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if (entry.isIntersecting && !orbitPlaying){
-          orbitPlaying = true;
-          orbitVisit.classList.remove("play");
-          void orbitVisit.offsetWidth;
-          orbitVisit.classList.add("play");
-          if (soundOn && audioCtx && audioCtx.state === "running"){
-            setTimeout(function(){ if (soundOn) sfx.wave(); }, 1500);
-          }
-          clearTimeout(orbitTimer);
-          orbitTimer = setTimeout(function(){
-            orbitVisit.classList.remove("play");
-          }, 5300);
-        } else if (!entry.isIntersecting){
-          orbitPlaying = false;
-          clearTimeout(orbitTimer);
-          orbitVisit.classList.remove("play");
-        }
-      });
-    }, { threshold: 0.35 });
-    orbitIO.observe(siteFooter);
+  var contactSec = document.getElementById("contact");
+  if (orbitVisit){
+    var orbitPlaying = false, orbitInZone = false, orbitTimer = null;
+    function playOrbit(){
+      if (orbitPlaying || orbitInZone) return;
+      orbitPlaying = true; orbitInZone = true;
+      orbitVisit.classList.remove("play");
+      void orbitVisit.offsetWidth;
+      orbitVisit.classList.add("play");
+      if (soundOn && audioCtx && audioCtx.state === "running"){
+        setTimeout(function(){ if (soundOn) sfx.wave(); }, 1700);
+      }
+      clearTimeout(orbitTimer);
+      orbitTimer = setTimeout(function(){
+        orbitVisit.classList.remove("play");
+        orbitPlaying = false;
+      }, 6400);
+    }
+    function leaveOrbitZone(){
+      orbitInZone = false;
+      if (!orbitPlaying) orbitVisit.classList.remove("play");
+    }
+    function nearBottom(){
+      var doc = document.documentElement;
+      return window.scrollY + window.innerHeight >= doc.scrollHeight - 220;
+    }
+    function checkOrbit(){
+      if (nearBottom()) playOrbit();
+      else if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 700) leaveOrbitZone();
+    }
+    if ("IntersectionObserver" in window){
+      var orbitIO = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting) playOrbit();
+        });
+      }, { threshold: 0.12 });
+      if (siteFooter) orbitIO.observe(siteFooter);
+      if (contactSec) orbitIO.observe(contactSec);
+    }
+    var orbitTick = false;
+    window.addEventListener("scroll", function(){
+      if (orbitTick) return; orbitTick = true;
+      requestAnimationFrame(function(){ orbitTick = false; checkOrbit(); });
+    }, { passive: true });
+    window.addEventListener("resize", checkOrbit);
   }
 
   /* floating hearts for pats */
@@ -2407,7 +2577,7 @@
       { name: "OpenXR", fact: "OpenXR & AR Foundation — voice, gaze and gesture interaction." },
       { name: "GenAI", fact: "Generative AI — I built a game generator: prompt in, world out." }
     ];
-    var player, orbs, bugs, running, over, score, lives, speed, frame, invincible, nextSkill, groundOff;
+    var player, orbs, bugs, running, over, score, lives, speed, frame, invincible, nextSkill, groundOff, orbTimer, bugTimer;
     var scoreEl = document.getElementById("runScore");
     var livesEl = document.getElementById("runLives");
     var factEl = document.getElementById("runFact");
@@ -2415,7 +2585,7 @@
 
     function reset(){
       player = { x: 110, y: GROUND, vy: 0, jumping: false };
-      orbs = []; bugs = []; score = 0; lives = 3; speed = 4.2;
+      orbs = []; bugs = []; score = 0; lives = 3; speed = 2.6; orbTimer = 55; bugTimer = 150;
       frame = 0; invincible = 0; nextSkill = 0; groundOff = 0; over = false;
       updateHud();
     }
@@ -2433,25 +2603,27 @@
         ? "All 8 skills collected — that's the full stack: digital twins, AI/robotics and Unity XR. Hire the runner?"
         : "Out of lives — the bugs win this round. My real debugging record is better. Try again!";
     }
-    function spawn(){
-      if (frame % 95 === 0 && nextSkill < skills.length){
+    function spawn(dt){
+      orbTimer -= dt; bugTimer -= dt;
+      if (orbTimer <= 0 && nextSkill < skills.length){
         orbs.push({ x: RW + 40, y: GROUND - 92 - Math.random() * 46, skill: skills[nextSkill], r: 17 });
-        nextSkill++;
+        nextSkill++; orbTimer = 135;
       }
-      if (frame % 130 === 60 && Math.random() < 0.85){
-        bugs.push({ x: RW + 40, y: GROUND, w: 34, h: 30 });
+      if (bugTimer <= 0){
+        if (Math.random() < 0.85) bugs.push({ x: RW + 40, y: GROUND, w: 34, h: 30 });
+        bugTimer = 185;
       }
     }
-    function step(){
-      frame++; groundOff = (groundOff + speed) % 48;
-      speed = Math.min(7.4, speed + 0.0016);
-      spawn();
+    function step(dt){
+      frame += dt; groundOff = (groundOff + speed * dt) % 48;
+      speed = Math.min(4.4, speed + 0.0007 * dt);
+      spawn(dt);
       if (player.jumping){
-        player.y += player.vy; player.vy += 0.72;
+        player.y += player.vy * dt; player.vy += 0.72 * dt;
         if (player.y >= GROUND){ player.y = GROUND; player.vy = 0; player.jumping = false; }
       }
-      orbs.forEach(function(o){ o.x -= speed; });
-      bugs.forEach(function(b){ b.x -= speed; });
+      orbs.forEach(function(o){ o.x -= speed * dt; });
+      bugs.forEach(function(b){ b.x -= speed * dt; });
       var px = player.x, py = player.y - 30;
       orbs = orbs.filter(function(o){
         if (Math.hypot(o.x - px, o.y - py) < o.r + 30){
@@ -2462,7 +2634,7 @@
         }
         return o.x > -60;
       });
-      if (invincible > 0) invincible--;
+      if (invincible > 0) invincible -= dt;
       bugs.forEach(function(b){
         if (invincible === 0 && Math.abs(b.x - px) < 30 && player.y > GROUND - 34){
           lives--; invincible = 95; updateHud();
@@ -2480,16 +2652,16 @@
       g.addColorStop(0, "#0b1622"); g.addColorStop(1, "#081019");
       rctx.fillStyle = g; rctx.fillRect(0, 0, RW, RH);
       /* distant skyline / twin towers */
-      rctx.fillStyle = "rgba(255,140,90,.10)";
+      rctx.fillStyle = "rgba(216,199,174,.10)";
       for (var i = 0; i < 9; i++){
         var bx = ((i * 113 - groundOff * 0.4) % (RW + 120) + RW + 120) % (RW + 120) - 60;
         var bh = 60 + (i * 37) % 90;
         rctx.fillRect(bx, GROUND - bh, 52, bh);
       }
       /* ground grid */
-      rctx.strokeStyle = "rgba(255,92,40,.5)"; rctx.lineWidth = 2;
+      rctx.strokeStyle = "rgba(201,168,106,.5)"; rctx.lineWidth = 2;
       rctx.beginPath(); rctx.moveTo(0, GROUND + 2); rctx.lineTo(RW, GROUND + 2); rctx.stroke();
-      rctx.strokeStyle = "rgba(255,140,90,.22)"; rctx.lineWidth = 1;
+      rctx.strokeStyle = "rgba(216,199,174,.22)"; rctx.lineWidth = 1;
       for (var x = -groundOff; x < RW; x += 48){
         rctx.beginPath(); rctx.moveTo(x, GROUND + 4); rctx.lineTo(x - 22, RH); rctx.stroke();
       }
@@ -2500,10 +2672,10 @@
       orbs.forEach(function(o){
         var pulse = 1 + Math.sin(frame * 0.12 + o.x * 0.02) * 0.1;
         rctx.beginPath();
-        rctx.fillStyle = "rgba(255,92,40,.18)";
+        rctx.fillStyle = "rgba(201,168,106,.18)";
         rctx.arc(o.x, o.y, o.r * 1.7 * pulse, 0, Math.PI * 2); rctx.fill();
         rctx.beginPath();
-        rctx.fillStyle = "#ff5c28";
+        rctx.fillStyle = "#c9a86a";
         rctx.arc(o.x, o.y, o.r * pulse, 0, Math.PI * 2); rctx.fill();
         rctx.fillStyle = "#0c1607";
         rctx.font = "700 13px 'General Sans', sans-serif";
@@ -2532,7 +2704,7 @@
       var blink = invincible > 0 && Math.floor(frame / 5) % 2 === 0;
       if (!blink){
         var px = player.x, py = player.y;
-        var bob = player.jumping ? 0 : Math.abs(Math.sin(frame * 0.4)) * 2.5;
+        var bob = player.jumping ? 0 : Math.abs(Math.sin(frame * 0.27)) * 2.5;
         /* tread base + rolling wheels */
         rctx.fillStyle = "#2e2620";
         roundRect(px - 30, py - 24, 60, 22, 11); rctx.fill();
@@ -2541,7 +2713,7 @@
           rctx.fillStyle = "#f6e3bb";
           rctx.beginPath(); rctx.arc(wx, wy, 7.5, 0, Math.PI * 2); rctx.fill();
           rctx.strokeStyle = "#c75b26"; rctx.lineWidth = 2.4; rctx.lineCap = "round";
-          var wa = frame * 0.35 + tw;
+          var wa = frame * 0.2 + tw;
           rctx.beginPath();
           rctx.moveTo(wx + Math.cos(wa) * 6, wy + Math.sin(wa) * 6);
           rctx.lineTo(wx - Math.cos(wa) * 6, wy - Math.sin(wa) * 6);
@@ -2552,13 +2724,13 @@
         roundRect(px - 24, py - 66 - bob, 48, 44, 7); rctx.fill();
         rctx.fillStyle = "#f6e3bb";
         roundRect(px - 16, py - 60 - bob, 34, 32, 5); rctx.fill();
-        rctx.fillStyle = "#ff5c28";
+        rctx.fillStyle = "#c9a86a";
         rctx.beginPath(); rctx.arc(px + 8, py - 48 - bob, 6, 0, Math.PI * 2); rctx.fill();
         rctx.fillStyle = "#241c15";
         rctx.fillRect(px - 11, py - 38 - bob, 22, 4);
         /* arm swinging behind */
         rctx.strokeStyle = "#8a7a68"; rctx.lineWidth = 7; rctx.lineCap = "round";
-        var armSwing = player.jumping ? -12 : Math.sin(frame * 0.4) * 10;
+        var armSwing = player.jumping ? -12 : Math.sin(frame * 0.27) * 10;
         rctx.beginPath(); rctx.moveTo(px - 20, py - 58 - bob); rctx.lineTo(px - 30 + armSwing, py - 34 - bob); rctx.stroke();
         /* binocular head, side view */
         rctx.strokeStyle = "#8a7a68"; rctx.lineWidth = 6;
@@ -2571,7 +2743,7 @@
         rctx.beginPath(); rctx.arc(px + 14, py - 88 - bob, 10.5, 0, Math.PI * 2); rctx.fill();
         rctx.strokeStyle = "#c75b26"; rctx.lineWidth = 3;
         rctx.beginPath(); rctx.arc(px + 14, py - 88 - bob, 12, 0, Math.PI * 2); rctx.stroke();
-        rctx.fillStyle = "#ffb59d";
+        rctx.fillStyle = "#d8c7ae";
         rctx.beginPath(); rctx.arc(px + 16, py - 88 - bob, 3.4, 0, Math.PI * 2); rctx.fill();
         rctx.fillStyle = "#ffffff";
         rctx.beginPath(); rctx.arc(px + 10, py - 93 - bob, 2, 0, Math.PI * 2); rctx.fill();
@@ -2595,14 +2767,18 @@
       rctx.closePath();
     }
     reset(); running = false;
-    (function loopR(){
+    var lastRT = performance.now();
+    (function loopR(now){
       requestAnimationFrame(loopR);
+      /* dt in 60fps units: same game speed on 60Hz and 120Hz+ screens */
+      var dt = Math.min(Math.max(((now || performance.now()) - lastRT) / 16.667, 0), 3);
+      lastRT = now || performance.now();
       var rect = rc.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      if (running) step();
-      else frame++;
+      if (running) step(dt);
+      else frame += dt;
       drawRunner();
-    })();
+    })(performance.now());
     startBtn.addEventListener("click", function(){
       if (running){
         running = false; startBtn.textContent = "Resume";
@@ -2611,7 +2787,7 @@
         if (over || score === 0 && lives === 3 && frame > 2 && nextSkill === 0) reset();
         if (over) reset();
         running = true; startBtn.textContent = "Pause";
-        factEl.textContent = "Rolling! Hop for the orange skill orbs, stay clear of the red bugs.";
+        factEl.textContent = "Rolling — nice and steady. Hop for the golden skill orbs, stay clear of the red bugs.";
         rc.focus({ preventScroll: true });
       }
     });
@@ -2628,15 +2804,15 @@
   var memPairs = [
     { id: "omniverse", label: "Omniverse", sym: "◉", color: "#f2b233",
       fact: "Pair found — NVIDIA Omniverse: Jishnu S builds physically-based digital twins for aviation & travel at TCS Kochi." },
-    { id: "aeroverse", label: "AeroVerse XR", sym: "✈", color: "#ffb59d",
+    { id: "aeroverse", label: "AeroVerse XR", sym: "✈", color: "#d8c7ae",
       fact: "Pair found — AeroVerse XR: AI in-flight entertainment you control with voice, gaze & gesture. No controller needed." },
     { id: "isaac", label: "Isaac Sim", sym: "⬢", color: "#ffd166",
       fact: "Pair found — Isaac Sim + ROS 2: robotics and sensor simulation, tested safely before real hardware exists." },
-    { id: "unity", label: "Unity XR", sym: "▲", color: "#ff8a3d",
+    { id: "unity", label: "Unity XR", sym: "▲", color: "#c9a86a",
       fact: "Pair found — Unity + C#: production XR apps from multiplayer VR to drone simulation, shipped with OpenXR." },
     { id: "mca", label: "MCA · AI", sym: "◆", color: "#f6e3bb",
       fact: "Pair found — MCA in AI & Analytics at Amrita (2025–2027), studied alongside his full-time role. Plus 2026 certs from OpenAI, AMD, Google & Anthropic." },
-    { id: "mentor", label: "Mentor 500+", sym: "★", color: "#ffc9ae",
+    { id: "mentor", label: "Mentor 500+", sym: "★", color: "#e6ddd0",
       fact: "Pair found — 500+ engineers mentored in Unity, XR and simulation. The party buff is real." }
   ];
   var memGrid = document.getElementById("memGrid");
@@ -2743,21 +2919,6 @@
     }
     track.innerHTML = html;
   }
-  /* footer clocks: Kochi + visitor */
-  var kochi = document.getElementById("kochiTime");
-  var local = document.getElementById("localTime");
-  function fmt(date, tz){
-    try {
-      return new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: tz }).format(date).toUpperCase();
-    } catch(e){ return "--:--"; }
-  }
-  function tick(){
-    var now = new Date();
-    if (kochi) kochi.textContent = fmt(now, "Asia/Kolkata");
-    if (local) local.textContent = fmt(now, undefined);
-  }
-  tick();
-  setInterval(tick, 20000);
 })();
 </script>
 
@@ -2828,7 +2989,7 @@
     (function loop(){
       requestAnimationFrame(loop);
       if (!dragging && Math.abs(target - pos) > 0.0005){
-        pos += (target - pos) * 0.085;
+        pos += (target - pos) * 0.11;
         if (Math.abs(target - pos) <= 0.0005) pos = target;
         render();
       }
@@ -2842,29 +3003,57 @@
         }
       }
     })();
+    /* Mouse-move drive (desktop): simply moving the mouse across the
+       carousel shifts it — no press needed. Drag/swipe still works,
+       with much higher sensitivity so a short drag goes far. */
+    var hoverX = null, hoverSnap = null, dragFactor = 1.9;
+    function snapSoon(ms){
+      clearTimeout(hoverSnap);
+      hoverSnap = setTimeout(function(){
+        if (!dragging) target = Math.round(target);
+      }, ms);
+    }
+    viewport.addEventListener("pointerenter", function(e){
+      if (e.pointerType === "mouse") hoverX = e.clientX;
+    });
+    viewport.addEventListener("pointerleave", function(e){
+      if (e.pointerType === "mouse" && !dragging){ hoverX = null; snapSoon(60); }
+    });
     viewport.addEventListener("pointerdown", function(e){
       dragging = true; moved = 0; vel = 0;
+      clearTimeout(hoverSnap);
+      dragFactor = e.pointerType === "mouse" ? 2.1 : 1.7;
       startX = lastX = e.clientX; startPos = pos; lastT = performance.now();
       viewport.setPointerCapture(e.pointerId);
     });
     viewport.addEventListener("pointermove", function(e){
-      if (!dragging) return;
+      var st = step() || 1;
+      if (!dragging){
+        if (e.pointerType !== "mouse" || reduced) return;
+        if (hoverX === null){ hoverX = e.clientX; return; }
+        var mdx = e.clientX - hoverX; hoverX = e.clientX;
+        if (mdx !== 0){
+          target -= mdx * 2.4 / st; /* mouse travel -> carousel travel, amplified */
+          snapSoon(950);
+        }
+        return;
+      }
       var dx = e.clientX - startX; moved = Math.max(moved, Math.abs(dx));
       var now = performance.now(), dt = Math.max(now - lastT, 1);
       vel = (e.clientX - lastX) / dt; lastX = e.clientX; lastT = now;
-      var st = step() || 1;
-      pos = target = startPos - dx / st; /* no ends, no rubber-banding */
+      pos = target = startPos - dx * dragFactor / st; /* no ends, no rubber-banding */
       render();
     });
     function endDrag(e){
       if (!dragging) return; dragging = false;
+      hoverX = e && e.clientX != null ? e.clientX : null;
       var st = step() || 1;
       if (moved < 6){
         var card = e.target.closest ? e.target.closest(".card") : null;
         var v = visible(), i = card ? v.indexOf(card) : -1;
         goTo(i >= 0 ? i : Math.round(pos));
       } else {
-        target = Math.round(pos - vel * 160 / st); /* exact lap, may be past either end */
+        target = Math.round(pos - vel * dragFactor * 150 / st); /* exact lap, may be past either end */
         if (reduced){ pos = target; render(); }
       }
     }
@@ -2885,28 +3074,60 @@
     buildDots(); render();
   }
 
-  /* ================= SCROLL MOTION ================= */
+  /* ================= SCROLL MOTION =================
+     IntersectionObserver plus a scroll-position fallback, so reveals
+     fire reliably on desktop (wheel/trackpad) as well as mobile.
+     Elements reset once fully below the fold, so scrolling back down
+     replays their blur / flip / slide entrance. */
   var els = Array.prototype.slice.call(document.querySelectorAll("[data-anim]"));
   [".stats-in", ".rows", ".skill-groups", ".cert-grid", ".hero-in"].forEach(function(sel){
     var box = document.querySelector(sel); if (!box) return;
     Array.prototype.forEach.call(box.children, function(child, i){
-      if (child.hasAttribute("data-anim")) child.style.setProperty("--d", (i * 120) + "ms");
+      if (child.hasAttribute("data-anim")) child.style.setProperty("--d", (i * 110) + "ms");
     });
   });
   function show(el){
+    if (el.classList.contains("shown")) return;
     el.classList.add("shown");
     var delay = parseInt(getComputedStyle(el).getPropertyValue("--d")) || 0;
-    setTimeout(function(){ el.classList.add("anim-done"); }, 1050 + delay);
+    setTimeout(function(){
+      if (el.classList.contains("shown")) el.classList.add("anim-done");
+    }, 1150 + delay);
   }
-  if (reduced || !("IntersectionObserver" in window) || !document.documentElement.classList.contains("anim")){
+  function resetEl(el){
+    el.classList.remove("shown", "anim-done");
+  }
+  if (reduced || !document.documentElement.classList.contains("anim")){
     els.forEach(function(el){ el.classList.add("shown", "anim-done"); });
   } else {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting){ show(e.target); io.unobserve(e.target); }
+    var vh = function(){ return window.innerHeight || document.documentElement.clientHeight; };
+    function checkAnims(){
+      var h = vh();
+      els.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < h * 0.94 && r.bottom > 0) show(el);
+        else if (r.bottom <= -40) el.classList.add("shown", "anim-done"); /* jumped past it: never leave it blank */
+        else if (r.top > h + 60) resetEl(el);
       });
-    }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
-    els.forEach(function(el){ io.observe(el); });
+    }
+    if ("IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting) show(e.target);
+        });
+      }, { threshold: 0.06, rootMargin: "0px 0px -3% 0px" });
+      els.forEach(function(el){ io.observe(el); });
+    }
+    var animTick = false;
+    function queueCheck(){
+      if (animTick) return; animTick = true;
+      requestAnimationFrame(function(){ animTick = false; checkAnims(); });
+    }
+    window.addEventListener("scroll", queueCheck, { passive: true });
+    window.addEventListener("resize", queueCheck);
+    window.addEventListener("load", queueCheck);
+    requestAnimationFrame(checkAnims);
+    setTimeout(checkAnims, 350);
   }
 })();
 </script>
