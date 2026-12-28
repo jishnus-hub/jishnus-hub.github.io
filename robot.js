@@ -1,0 +1,183 @@
+'use strict';
+(() => {
+const bot=$('#bot');
+let target=0,yaw=0,look=0,pitch=0,grab=null,wave=-10;
+bot.onpointerdown=e=>{
+ grab={x:e.clientX,angle:target};
+ bot.setPointerCapture(e.pointerId);
+};
+addEventListener('pointermove',e=>{
+ const r=bot.getBoundingClientRect();
+ if(grab)target=clamp(grab.angle+(e.clientX-grab.x)*3/r.width,-.78,.95);
+ else if(e.pointerType==='mouse'){
+  target=clamp((e.clientX-r.x-r.width*.5)/r.width,-.7,.85)*.38;
+  look=clamp((e.clientY-r.y-r.height*.5)/r.height,-.5,.5)*.35;
+ }
+});
+bot.onlostpointercapture=bot.onpointercancel=()=>{grab=null;target=0};
+bot.onpointerup=e=>{
+ if(grab&&abs(e.clientX-grab.x)<7)wave=performance.now()/1000;
+ grab=null;target=0;
+};
+bot.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();wave=performance.now()/1000}};
+const purple='#8154ed',violet='#b89dff',dark='#565168',steel='#9390a7';
+function ear(c,H,sign){
+ const side=joint(H,sign*125,2,-1,sign*1.38);
+ shell(c,side,117,132,42,54,dark,ink);
+ shell(c,joint(side,0,0,19),112,124,36,54,violet,purple);
+ shell(c,joint(side,0,0,39),88,103,14,44,white,shadow);
+ plane(c,side,47,()=>{
+  oval(c,0,0,29,36,violet,ink);
+  for(let i=-1;i<=1;i++)rect(c,i*11-2,-10+abs(i)*4,4,20-abs(i)*8,2,ink,null);
+ });
+}
+// The visor fades to a cutaway of the miniature solar system. Project
+// orbiting satellites on both sides of the planet, then glaze the glass.
+function cutaway(c,H,t,alpha){
+ plane(c,H,77,()=>{
+  c.save();c.globalAlpha=alpha;
+  rect(c,-116,-82,232,163,67,'#373059',null);c.clip();
+  const glow=c.createLinearGradient(0,-80,0,83);
+  glow.addColorStop(0,'#453886');glow.addColorStop(1,'#dd93ff');
+  c.fillStyle=glow;c.fillRect(-120,-88,240,175);
+  for(let i=0;i<52;i++)sparkle(c,sin(i*173)*111,cos(i*43)*76,1.6+2.6*abs(sin(i+t*2)));
+  c.rotate(-.3);
+  oval(c,0,0,84,24,null,'#fffb',1.4);
+  const sats=[0,2.3,4.4].map((d,i)=>[84*cos(t*2+d),24*sin(t*2+d),i]);
+  const moons=front=>{
+   for(let [x,y,i] of sats)if((y>=0)===front)ball(c,[x,y],6+i*2,['#8bfada','#ffa1ab','#f4eaff'][i],purple,ink,1.6);
+  };
+  moons(false);ball(c,[0,0],38,'#ffe49e','#ff976c',ink,2.3);
+  curve(c,'M-36 -7C-129 22 129 22 36 -7',null,ink,8);
+  curve(c,'M-36 -7C-129 22 129 22 36 -7',null,white,4);
+  moons(true);c.rotate(.3);
+  curve(c,'M-121 27Q-25 -41 121 -38V-92H-121Z','#ffffff25',null);
+  curve(c,'M-91 -47Q-76 -69 -48 -70',null,'#fff9',5);
+  c.restore();
+ });
+}
+function face(c,H,t,excited){
+ shell(c,H,278,212,153,88,white,'#c2bfd5',ink,4,1);
+ plane(c,H,66,()=>{
+  rect(c,-125,-91,250,182,75,'#e3dff0',ink,2.4);
+  rect(c,-118,-84,236,167,69,'#252435',ink,4);
+  c.save();c.clip();
+  curve(c,'M-137 35Q-49 -43 111 -31L130 -100H-140Z','#333144',null);
+  curve(c,'M-95 -43Q-78 -72 -42 -72',null,'#686679',6);
+  curve(c,'M-103 -28L-101 -32',null,'#686679',6);
+  curve(c,'M52 72Q86 70 99 44',null,'#49475c',3);
+  c.restore();
+ });
+ plane(c,H,80,()=>{
+  let blink=reduced.matches?1:clamp(abs((t+1.7)%4.4-2.2)*9,.08,1);
+  for(const s of [-1,1]){
+   c.save();c.translate(s*48,1);c.scale(1,blink);
+   if(excited)curve(c,'M-14 4Q0 -20 14 4',null,white,9);
+   else {
+    rect(c,-11,-23,22,47,11,'#fdfaff',null);
+    oval(c,-1,13,8,7,'#ded2ff');
+   }
+   c.restore();
+   for(let j=0;j<3;j++)line(c,[[s*69+j*7-4,29],[s*69+j*7-8,37]],'#ecaccc',4);
+  }
+  curve(c,'M-13 23Q0 42 13 23',null,white,5.5);
+ });
+}
+function core(c,F,t){
+ plane(c,F,55,()=>{
+  oval(c,0,2,39,39,steel,ink,3);
+  oval(c,0,2,33,33,'#302855',ink,2);
+  const g=c.createLinearGradient(0,-28,0,35);
+  g.addColorStop(0,'#6446c3');g.addColorStop(1,'#dbabff');
+  oval(c,0,2,31,31,g);
+  c.save();c.translate(0,2);c.rotate(-.45+sin(t)*.17);
+  ball(c,[0,0],13,'#ffe0a4','#fe9a79',ink,1.6);
+  curve(c,'M-12 -3C-48 7 48 7 12 -3',null,white,2.4);
+  sparkle(c,19,-12,5);sparkle(c,-18,10,3.5);sparkle(c,4,-20,3);
+  c.restore();
+  curve(c,'M-29 -2Q-26 -21 -10 -25',null,'#fff9',4);
+ });
+}
+function mitten(c,A){
+ shell(c,A,58,53,34,24,white,shadow);
+ for(let i=-1;i<=1;i++){
+  const D=joint(A,i*20,-27,0,0,0,i*.24);
+  shell(c,joint(D,0,-12+abs(i)*5,0),19,41-abs(i)*8,20,9.5,white,shadow,ink,2.6);
+ }
+ shell(c,joint(A,-27,-5,8,0,0,-.68),21,40,22,10,white,shadow);
+ plane(c,A,18,()=>oval(c,1,1,11,10,violet,ink,2));
+}
+function robot(c,time,mini){
+ let t=reduced.matches?0:time;
+ const excited=!mini&&time-wave<1.7;
+ const drift=mini?.16*sin(t):yaw;
+ const scroll=mini||reduced.matches?0:clamp(scrollY/innerHeight,0,1);
+ const B=joint(origin,300,306+9*sin(2*t)-scroll*22,0,-.16+drift*.45,-.06,-.055+sin(t)*.026+scroll*.26);
+ const H=joint(B,0,-85,0,-.145+drift*.57,.035+(mini?0:pitch)+.04*sin(t*1.7),-.072+.04*sin(1.8*t));
+ // Floating boots on ball joints
+ for(const s of [-1,1]){
+  const L=joint(B,42*s,141,0,s*.26,-.24,s*-.19+.09*sin(t*2+s));
+  ball(c,L(),23,dark,ink);
+  shell(c,joint(L,0,16,0),45,30,46,14,violet,purple);
+  const boot=joint(L,s*3,40,9,0,-.12);
+  shell(c,boot,63,57,82,27,white,shadow);
+  shell(c,joint(boot,0,20,2),64,20,79,10,violet,purple);
+  plane(c,boot,41,()=>line(c,[[-10,-3],[9,-3]],steel,3));
+ }
+ // Lowered arm
+ let arm=joint(B,-87,53,0,-.3,.1,.42+.085*sin(t*2));
+ ball(c,arm(),26,dark,ink);
+ shell(c,joint(arm,0,28,0),52,65,52,25,white,shadow);
+ shell(c,joint(arm,0,52,0),54,21,56,10,violet,purple);
+ ball(c,arm(0,72,0),21,steel,dark);
+ let fist=joint(arm,-4,88,6);
+ shell(c,fist,52,43,40,19,white,shadow);
+ for(let i=-1;i<=1;i++)shell(c,joint(fist,i*15,9,18),15,23,14,7,white,shadow,ink,2);
+ shell(c,joint(fist,20,-4,19,0,0,-.42),18,29,17,9,white,shadow,ink,2);
+ // Raised arm and articulated glove
+ let wrist=joint(B,166,85,24,.05,.03,.29+.13*sin(t*3.8)+(excited?.55*sin(time*15):0));
+ line(c,[B(77,55,0),B(136,91,10),wrist(0,-20)],ink,37);
+ line(c,[B(77,55,0),B(136,91,10),wrist(0,-20)],dark,28);
+ shell(c,joint(B,105,72,3,0,0,.5),69,48,55,22,white,shadow);
+ ball(c,wrist(),23,steel,dark);
+ shell(c,joint(wrist,0,-19,0),54,62,50,21,white,shadow);
+ shell(c,joint(wrist,0,-39,0),57,20,53,10,violet,purple);
+ mitten(c,joint(wrist,1,-74,0,.12,0,-.1));
+ // Chest, collar and transparent power cell
+ shell(c,joint(B,0,122,0),109,45,84,20,dark,ink);
+ shell(c,joint(B,0,121,2),122,32,89,16,violet,purple);
+ const chest=joint(B,0,76,0);
+ shell(c,chest,162,125,109,55,white,shadow,ink,3.5);
+ plane(c,chest,52,()=>{
+  rect(c,48,-12,8,23,4,ink,null);
+  oval(c,52,-7,2,2,'#92f2d4');
+  for(let i=0;i<3;i++)line(c,[[-56+i*6,8],[-53+i*6,1]],ink,2);
+ });
+ core(c,chest,t);
+ shell(c,joint(B,0,22,0),133,39,98,19,violet,purple);
+ const side=H(1,0,0)[2]>H()[2]?1:-1;
+ const tip=H(57+sin(t*2)*5,-158,-10);
+ line(c,[H(29,-93,0),tip],ink,10);
+ line(c,[H(29,-93,0),tip],'#9893b3',4);
+ ball(c,tip,16,violet,purple,ink,3.5);
+ oval(c,tip[0]-5,tip[1]-6,4.5,3.5,white);
+ ear(c,H,-side);
+ face(c,H,t,excited);
+ const age=time-wave;
+ if(!mini&&age>.85&&age<5.15)cutaway(c,H,t,clamp(min(age-.85,5.15-age)*3,0,1));
+ ear(c,H,side);
+}
+animate(bot,(c,t,w,h)=>{
+ c.scale(w/600,h/600);
+ yaw+=(target-yaw)*.12;pitch+=(look-pitch)*.12;
+ oval(c,293,552,93-(reduced.matches?0:12*sin(t*2)),10,'#1e183623');
+ robot(c,t,false);
+});
+animate($('#companion'),(c,t,w)=>{
+ c.scale(w/600,w/600);c.translate(0,2);
+ oval(c,300,240,214,214,'#ac92f6');
+ for(let i=0;i<6;i++)sparkle(c,300+251*cos(i*PI/3+.12),240+212*sin(i*PI/3+.12),14);
+ c.save();c.beginPath();c.arc(300,240,214,0,2*PI);c.clip();
+ c.translate(-107,-12);c.scale(1.37,1.37);robot(c,t,true);c.restore();
+},24);
+})();
