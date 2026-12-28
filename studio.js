@@ -1,7 +1,30 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const root=document.documentElement;
+const preference=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced={matches:root.dataset.motion?root.dataset.motion==='off':preference.matches};
+const remember=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{return false}};
+function setMotion(enabled){
+ reduced.matches=!enabled;
+ root.dataset.motion=enabled?'on':'off';
+ const b=$('#motion');
+ b.setAttribute('aria-pressed',enabled);
+ b.title=enabled?'Pause animations':'Play animations';
+ b.querySelector('span').textContent='Motion '+(enabled?'on':'off');
+ b.querySelector('path').setAttribute('d',enabled?'M8 5v14M16 5v14':'M7 4l12 8-12 8Z');
+ dispatchEvent(new Event('motionchange'));
+}
+function setTheme(dark){
+ root.dataset.theme=dark?'dark':'light';
+ const label=dark?'Use light theme':'Use dark theme';
+ $('#theme').title=label;$('#theme').setAttribute('aria-label',label);
+ $('meta[name="theme-color"]').content=dark?'#171620':'#faf9f5';
+}
+setTheme(root.dataset.theme==='dark');
+setMotion(!reduced.matches);
+$('#theme').onclick=()=>{setTheme(root.dataset.theme!=='dark');remember('portfolioTheme',root.dataset.theme)};
+$('#motion').onclick=()=>{setMotion(reduced.matches);remember('portfolioMotion',root.dataset.motion)};
 const {sin,cos,PI,abs,min,max}=Math;
 const clamp=(x,a,b)=>max(a,min(x,b));
 const ink='#191823', white='#fffef8', lilac='#ad92ff', shadow='#cbc9dc';
@@ -13,44 +36,36 @@ function clock(){
  $('time').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
 }
 clock();setInterval(clock,15000);
-function menu(open){
- $('#menu').classList.toggle('open',open);
- $('#hamburger').setAttribute('aria-expanded',open);
-}
-$('#hamburger').onclick=()=>menu(!$('#menu').classList.contains('open'));
-document.addEventListener('click',e=>{if(!e.target.closest('#hamburger'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const progressBar=document.createElement('div');
-progressBar.className='reading';$('header').appendChild(progressBar);
+const reveals=new Set();
 function scrollPage(){
- progressBar.style.transform='scaleX('+clamp(scrollY/max(1,document.documentElement.scrollHeight-innerHeight),0,1)+')';
- $('header').classList.toggle('scrolled',scrollY>20);
- for(const link of all('nav a')){
-  const r=$(link.hash).getBoundingClientRect();
-  link.classList.toggle('active',r.top<innerHeight*.4&&r.bottom>innerHeight*.4);
+ for(const el of reveals){
+  const box=el.getBoundingClientRect();
+  if(box.top<innerHeight*.975&&box.bottom>-10)el.classList.add('visible');
+  else if(box.top>innerHeight+25||box.bottom<-70)el.classList.remove('visible');
  }
- if(!reduced.matches){
-  const distance=min(scrollY,innerHeight);
+ {
+  const distance=reduced.matches?0:min(scrollY,innerHeight);
   $('.disc').style.transform='translateY('+distance*.14+'px) scale('+(1-distance/innerHeight*.2)+')';
   $('.doodles').style.transform='translateY('+distance*-.07+'px)';
  }
 }
-addEventListener('scroll',scrollPage,{passive:true});scrollPage();
-const reveal='IntersectionObserver' in window?new IntersectionObserver(rows=>{
- for(const {target,isIntersecting,boundingClientRect:r} of rows){
-  if(isIntersecting)target.classList.add('visible');
-  else if(r.top>innerHeight)target.classList.remove('visible');
- }
-},{rootMargin:'0px 0px -3%'}):null;
-function animateIn(elements){
- if(!reveal)return;
- elements.forEach((el,i)=>{
-  el.style.setProperty('--delay',(i%3)*.055+'s');
-  el.classList.add('reveal');reveal.observe(el);
- });
+let scheduled=false;
+function checkView(){
+ if(scheduled)return;
+ scheduled=true;
+ requestAnimationFrame(()=>{scheduled=false;scrollPage()});
 }
+['scroll','resize','pageshow','load','motionchange','focus'].forEach(event=>addEventListener(event,checkView,{passive:true}));
+function animateIn(elements){
+ elements.forEach((el,i)=>{
+  el.style.setProperty('--delay',(i%3)*.065+'s');
+  el.classList.add('reveal');reveals.add(el);
+ });
+ checkView();
+}
+setInterval(()=>{if(!document.hidden)checkView()},650);
 all('.intro>*').forEach((el,i)=>el.style.setProperty('--delay',i*.075+'s'));
-animateIn(all('.ribbon,.eyebrow,.part h2,.filters,.filters button,.aboutGrid p,.aboutGrid h3,details,#companion,.row,.row small,.row h3,.row strong,.row p,.switch,.console,.mail,.end,.end a'));
+animateIn(all('.ribbon,.eyebrow,.part h2,.filters,.filters button,.carousel,.aboutGrid p,.aboutGrid h3,details,#companion,.row,.row small,.row h3,.row strong,.row p,.switch,.console,.mail,.end,.end a'));
 // Render only visible scenes. Limit backing resolution on high-density screens.
 function animate(canvas,draw,rate=40){
  let active=false,last=-100,frame;
@@ -67,16 +82,23 @@ function animate(canvas,draw,rate=40){
   }
   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
   ctx.save();ctx.lineJoin=ctx.lineCap='round';
-  draw(ctx,now/1000,w,h,clamp((now-last)/1000,0,.055));
-  ctx.restore();last=now;
+  try{draw(ctx,now/1000,w,h,clamp((now-last)/1000,0,.055))}
+  finally{ctx.restore();last=now}
  }
  function show(value){
   if(active===value)return;
   active=value;cancelAnimationFrame(frame);
   if(active)frame=requestAnimationFrame(tick);
  }
- if('IntersectionObserver' in window)new IntersectionObserver(e=>show(e[0].isIntersecting)).observe(canvas);
- else show(true);
+ function updateVisibility(){
+  const r=canvas.getBoundingClientRect();
+  show(!document.hidden&&r.width>0&&r.height>0&&r.bottom>-60&&r.top<innerHeight+60&&r.right>-70&&r.left<innerWidth+70);
+ }
+ if('IntersectionObserver' in window)new IntersectionObserver(updateVisibility).observe(canvas);
+ document.addEventListener('visibilitychange',updateVisibility);
+ addEventListener('pageshow',updateVisibility);
+ setInterval(updateVisibility,320);
+ updateVisibility();
 }
 // Orthographic local frames. Each point is rotated around three model axes,
 // then passed to its parent joint before projection.
@@ -111,7 +133,14 @@ function plane(c,F,z,draw){
  c.save();c.transform(u[0]-p[0],u[1]-p[1],v[0]-p[0],v[1]-p[1],p[0],p[1]);draw();c.restore();
 }
 function rect(c,x,y,w,h,r,color,edge=ink,width=3){
- c.beginPath();c.roundRect(x,y,w,h,r);paint(c,color,edge,width);
+ c.beginPath();
+ if(c.roundRect)c.roundRect(x,y,w,h,r);
+ else{
+  r=min(w/2,h/2,r);
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+ }
+ paint(c,color,edge,width);
 }
 function hull(points){
  points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);

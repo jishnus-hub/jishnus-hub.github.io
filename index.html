@@ -5,17 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf9f5">
 <title>Jishnu S — Digital Twin & Simulation Engineer</title>
-<meta name="description" content="Explore Jishnu S’s aviation simulations, Unity XR experiences, and AI tools. Meet the robot and play two interactive games. Based in Kochi, India.">
+<meta name="description" content="Explore Jishnu S’s aviation simulations, Unity XR experiences, and AI tools. Build a robot or fly through the skill rings. Based in Kochi, India.">
 <meta property="og:title" content="Jishnu S — Digital Twin & Simulation Engineer">
 <meta property="og:description" content="A playable portfolio of simulation, XR and AI projects from Kochi, India.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+try {
+ const r=document.documentElement;
+ r.dataset.theme=localStorage.portfolioTheme || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+ r.dataset.motion=localStorage.portfolioMotion || (matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'on');
+} catch {}
+</script>
 <link rel="stylesheet" href="style.css">
 <script defer src="studio.js"></script>
+<script defer src="builder.js"></script>
 <script defer src="robot.js"></script>
 <script defer src="work.js"></script>
 <script defer src="play.js"></script>
+
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -23,12 +32,10 @@
 <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.4 7q-.8 4-4 2l-3-3h-7l-3 3q-3.6 2-4-2L3 10q1-5 4-5Z"/><path d="M6 11h4m-2-2v4m7-1h.15M18 10h.15"/></symbol>
 <symbol id="star" viewBox="0 0 50 50"><path fill="currentColor" stroke="none" d="M25 0Q27 23 50 25Q27 27 25 50Q23 27 0 25Q23 23 25 0"/></symbol>
 </svg>
-<header><div class="wrap nav">
-<a class="logo" href="#top" aria-label="Jishnu S home"><img src="assets/mark.svg" alt="">Jishnu S<span>.</span></a>
-<nav id="menu"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#play"><svg><use href="#pad"/></svg>Playground</a></nav>
-<a class="btn dark" href="#contact">Let's talk <svg class="up"><use href="#arrow"/></svg></a>
-<button id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
-</div></header>
+<aside class="preferences" aria-label="Display options">
+<button id="motion" aria-pressed="true" title="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg><span>Motion on</span></button>
+<button id="theme" title="Use dark theme" aria-label="Use dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
+</aside>
 <main>
 <section class="hero wrap">
 <div class="intro">
@@ -36,7 +43,7 @@
 <h1>Jishnu S<span>.</span><svg viewBox="0 0 72 64" aria-hidden="true"><path d="M7 37 15 6M26 44 52 16M38 59 66 51"/></svg></h1>
 <h2>Digital Twin &amp;<br>Simulation Engineer</h2>
 <p>I build interactive 3D worlds, XR experiences and AI tools for aviation and beyond.</p>
-<div class="actions"><a href="#work" class="btn dark">View my work <svg class="down"><use href="#arrow"/></svg></a><a href="#play" class="btn"><svg><use href="#pad"/></svg>Play games</a></div>
+<div class="actions"><a href="#work" class="btn dark">View my work <svg class="down"><use href="#arrow"/></svg></a><a href="#play" class="btn"><svg><use href="#pad"/></svg>Playground</a></div>
 </div>
 <div class="art">
 <div class="disc"></div>
@@ -58,12 +65,17 @@
 <div class="eyebrow">Portfolio</div>
 <h2>Selected work<span>.</span></h2>
 <div class="filters" aria-label="Filter projects"><button aria-pressed="true">All</button><button>Digital Twin</button><button>XR</button><button>AI</button></div>
-<div id="projects"></div>
+<div class="carousel" role="region" aria-label="Selected projects" aria-roledescription="carousel">
+<div id="projects"><div id="track"></div></div>
+<div class="pager"><button id="back" aria-label="Previous project"><svg><use href="#arrow"/></svg></button>
+<div id="dots"></div>
+<button id="next" aria-label="Next project"><svg><use href="#arrow"/></svg></button>
+<button id="auto" aria-label="Pause carousel"></button></div></div>
 </section>
 <section id="about" class="night"><div class="wrap part">
 <div class="eyebrow">About</div>
 <div class="aboutGrid">
-<div><h2>Beyond the<br>screen<span>.</span></h2><canvas id="companion" width="640" height="490" aria-hidden="true"></canvas></div>
+<div><h2>Beyond the<br>screen<span>.</span></h2><canvas id="companion" width="640" height="490" role="img" aria-label="Robot follows the pointer in 3D"></canvas></div>
 <div><p class="big">I’m Jishnu, a simulation engineer based in Kochi, India.</p>
 <p>My work starts with a question. What would it feel like to use this system in the real world? I use Unity, spatial interfaces and AI to explore that question, from a passenger’s seat to a drone controller.</p>
 <p>Teaching is part of my practice too. At TCS, I’ve mentored more than 500 engineers in Unity and XR.</p>
@@ -86,20 +98,36 @@
 <section id="play"><div class="wrap part">
 <div class="eyebrow">Interactive</div>
 <h2>Playground<span>.</span></h2>
-<div class="switch"><button aria-pressed="true">Skill Runner</button><button aria-pressed="false">Twin Match</button></div>
+<div class="switch"><button aria-pressed="true">Skill Runner</button><button aria-pressed="false">Robot builder</button></div>
 <div class="console">
-<div id="flight"><canvas tabindex="0" id="sky" width="1200" height="550" aria-label="Skill Runner. Fly with Space, the up arrow, or tap."></canvas>
+<div id="flight"><canvas tabindex="0" id="sky" width="1200" height="550" aria-label="Skill Runner. Steer with the mouse, touch or arrow keys."></canvas>
 <div class="hud"><b id="score">0 / 8</b><b id="lives">3 lives</b></div>
 <div class="splash"><h3>Skill Runner</h3><p>Fly through eight skill rings. Dodge the red balloons.</p><button class="btn dark" id="start">Start flight</button></div>
 </div>
-<div id="match" hidden><div class="hud"><b id="pairs"></b><b id="moves"></b></div><div id="cards"></div></div>
-<div class="controls"><p aria-live="polite" id="hint">Hold Space, ↑ or the screen to climb. Release to dive.</p><button class="btn" id="pause" hidden>Pause</button><button class="btn" id="reset">Restart</button></div>
+<div class="controls"><p aria-live="polite" id="hint">Move your mouse, drag or use the arrow keys to steer.</p><button class="btn" id="sound" aria-pressed="true">Sound on</button><button class="btn" id="pause" hidden>Pause</button><button class="btn" id="reset">Restart</button></div>
+</div>
+<div id="builder" hidden>
+ <div class="lab">
+  <div class="stage">
+   <canvas id="model" width="720" height="640" aria-label="Custom robot preview. Drag to turn."></canvas>
+   <div class="poses" aria-label="Test animations"><button>Wave</button><button>Jump</button><button>Dance</button><button>Move</button></div>
+  </div>
+  <div class="panel">
+   <div class="bar"><h3>Build a robot</h3><button id="shuffle">Shuffle</button></div>
+   <p class="legend">Design</p><div id="presets"></div>
+   <p class="legend">Colour <span id="colour"></span></p><div id="swatches"></div>
+   <div id="parts"></div>
+   <div class="bar"><button id="restore">Reset</button><button class="btn dark" id="useBot">Use on homepage</button></div>
+   <p id="builderStatus" role="status"></p>
+  </div>
+ </div>
 </div>
 </div></section>
 </main>
 <footer class="night" id="contact"><div class="wrap part">
 <div class="eyebrow">Contact</div><h2>Let’s talk<span>.</span></h2>
 <a class="mail" href="mailto:j.jishnushaji07@gmail.com">j.jishnushaji07@gmail.com <svg class="up"><use href="#arrow"/></svg></a>
+<div class="footlinks"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#play">Playground</a></div>
 <div class="end"><span>© 2026 Jishnu S</span><a href="https://github.com/jishnus-hub">GitHub ↗</a><a href="https://www.linkedin.com/in/jishnu-s-0b688a201">LinkedIn ↗</a><a href="#top">Back to top ↑</a></div>
 </div></footer>
 <dialog aria-labelledby="title"><button class="close" aria-label="Close project">×</button><div id="detail"></div></dialog>

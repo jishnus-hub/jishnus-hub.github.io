@@ -28,7 +28,7 @@ function cover(p){
 function openProject(i){
  const p=projects[i];current=i;
  $('#detail').innerHTML=cover(p)+'<div class="copy"><small>'+p[4]+'</small><h3 id="title">'+p[0]+'</h3><p>'+p[5]+'</p><p>'+p[6]+'</p><button class="btn dark">Next project</button></div>';
- $('#detail button').onclick=()=>openProject((current+1)%projects.length);
+ $('#detail button').onclick=()=>openProject(pool[wrap(pool.indexOf(current)+1)]);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
  const canvas=$('dialog canvas');
@@ -36,36 +36,122 @@ function openProject(i){
 }
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 $('.close').onclick=()=>dialog.close();
-projects.forEach((p,i)=>{
+const track=$('#track'),rail=$('#projects'),dots=$('#dots');
+let pool=projects.map((p,i)=>i),cursor=0,step=0,drag=null,offset=0,busy=false;
+let suspended=false,until=0,blocked=false,auto= !reduced.matches,flip=0;
+const wrap=i=>(i%pool.length+pool.length)%pool.length;
+const slots=Array.from({length:5},(_,index)=>{
  const card=document.createElement('button');
  card.className='project';card.setAttribute('aria-haspopup','dialog');
- card.innerHTML=cover(p)+'<h3>'+p[0]+' <svg class="up"><use href="#arrow"/></svg></h3><p>'+p[1]+'</p>';
- card.onclick=()=>openProject(i);
- $('#projects').appendChild(card);
+ card.innerHTML=cover(projects[0])+'<h3><span></span><svg class="up"><use href="#arrow"/></svg></h3><p></p>';
+ track.appendChild(card);
  let hover=0,tilt=0;
+ card.onclick=()=>{if(!blocked&&!busy)openProject(+card.dataset.id)};
  card.onpointermove=e=>{hover=(e.clientX-card.getBoundingClientRect().left)/card.clientWidth-.5};
  card.onpointerleave=()=>hover=0;
  animate(card.querySelector('canvas'),(c,time,w,h)=>{
   tilt+=(hover-tilt)*.13;
   const y=card.getBoundingClientRect().top/innerHeight;
-  draw(c,i,reduced.matches?1:time,w,h,reduced.matches?0:tilt+.33*(y-.25));
- },24);
+  draw(c,+card.dataset.id,reduced.matches?1:time,w,h,reduced.matches?0:tilt+.33*(y-.25));
+ },30);
+ return card;
 });
-const cards=all('.project');
-animateIn(cards);
-for(const b of all('.filters button')){
- b.onclick=()=>{
-  all('.filters button').forEach(f=>f.setAttribute('aria-pressed',f===b));
-  cards.forEach((card,i)=>{
-   card.hidden=b.textContent!=='All'&&!projects[i][2].includes(b.textContent);
-   if(!card.hidden&&!reduced.matches)card.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:420});
-  });
- };
+function move(pixels=0){
+ track.style.transform='translate3d('+(pixels-step)+'px,0,0)';
 }
+function render(){
+ clearTimeout(flip);
+ busy=false;
+ track.style.transition='none';
+ const count=innerWidth<=760?1:2;
+ slots.forEach((card,k)=>{
+  const i=pool[wrap(cursor+k-1)],p=projects[i];
+  card.dataset.id=i;
+  card.querySelector('.cover').style.setProperty('--bg',p[3]);
+  card.querySelector('h3 span').textContent=p[0];
+  card.querySelector('p').textContent=p[1];
+  const visible=k>0&&k<=count;
+  card.setAttribute('aria-hidden',!visible);card.tabIndex=visible?0:-1;
+  const canvas=card.querySelector('canvas');
+  canvas.width=620;canvas.height=400;draw(canvas.getContext('2d'),i,1,620,400,0);
+ });
+ step=slots[1].getBoundingClientRect().left-slots[0].getBoundingClientRect().left;
+ move();
+ [...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===cursor));
+ until=performance.now()+4200;
+}
+function advance(n){
+ if(busy)return;
+ if(reduced.matches||abs(n)>1){
+  cursor=wrap(cursor+n);render();return;
+ }
+ busy=true;
+ track.style.transition='transform .56s cubic-bezier(.22,.78,.23,1)';
+ move(-step*n);
+ flip=setTimeout(()=>{cursor=wrap(cursor+n);render()},570);
+}
+function filter(label){
+ pool=projects.map((p,i)=>i).filter(i=>label==='All'||projects[i][2].includes(label));
+ cursor=0;dots.replaceChildren();
+ pool.forEach((id,i)=>{
+  const button=document.createElement('button');
+  button.setAttribute('aria-label','Show '+projects[id][0]);
+  button.onclick=()=>advance(i-cursor);
+  dots.appendChild(button);
+ });
+ render();
+}
+all('.filters button').forEach(b=>b.onclick=()=>{
+ all('.filters button').forEach(f=>f.setAttribute('aria-pressed',f===b));
+ filter(b.textContent);
+});
+$('#back').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);
+$('.carousel').onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();advance(e.key==='ArrowRight'?1:-1);
+ }
+};
+rail.onpointerdown=e=>{
+ if(busy||e.button!==0)return;
+ blocked=false;drag={x:e.clientX,y:e.clientY};offset=0;
+};
+rail.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag.x;
+ if(!blocked&&abs(e.clientY-drag.y)>abs(dx)+6){drag=null;return}
+ if(abs(dx)>6&&!blocked){blocked=true;rail.setPointerCapture(e.pointerId)}
+ if(blocked){offset=clamp(dx,-step,step);move(offset)}
+};
+function release(e){
+ if(!drag)return;
+ drag=null;
+ if(blocked){
+  advance(abs(offset)>min(52,step*.17)?-Math.sign(offset):0);
+  setTimeout(()=>blocked=false,100);
+ }
+}
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+rail.onpointerenter=e=>suspended=e.pointerType==='mouse';
+rail.onpointerleave=()=>suspended=false;
+function playback(value){
+ auto=value;until=performance.now()+4200;
+ $('#auto').setAttribute('aria-label',auto?'Pause carousel':'Play carousel');
+ $('#auto').innerHTML='<svg viewBox="0 0 24 24"><path stroke-width="3" d="'+(auto?'M8 5v14M16 5v14':'M7 5l11 7-11 7Z')+'"/></svg>';
+}
+$('#auto').onclick=()=>playback(!auto);
+addEventListener('motionchange',()=>playback(!reduced.matches));
+addEventListener('resize',render);
+setInterval(()=>{
+ const b=rail.getBoundingClientRect();
+ if(document.hidden||!auto||suspended||drag||dialog.open||rail.contains(document.activeElement)||b.top>innerHeight*.85||b.bottom<innerHeight*.15){until=performance.now()+3200;return}
+ if(performance.now()>=until)advance(1);
+},250);
+filter('All');playback(auto);
+
 function draw(c,i,t,w,h,turn){
  c.save();c.translate(w/2,h/2);const scale=min(w/585,h/375);c.scale(scale,scale);
  oval(c,0,139,117+8*sin(t*1.8),10,'#25203724');
- c.translate(0,6*sin(t*1.8+i));
+ c.translate(0,11*sin(t*1.8+i));
  for(const [x,y,r] of [[-192,-86,18],[177,80,13],[-169,91,9],[209,-76,8]])sparkle(c,x,y,r*(1+.13*sin(t*2+x)),white);
  const F=joint(origin,0,0,0,-.32+.13*sin(t)+turn,.22,-.13+.06*sin(t));
  switch(i){
@@ -83,7 +169,7 @@ function draw(c,i,t,w,h,turn){
    for(const s of [-1,1])oval(c,s*117,29,8,8,'#cdadff',ink,2);
   });break;
  case 1:
-  c.rotate(-.21+turn*.3);
+  c.rotate(-.21+turn*.3+.085*sin(t*1.6));
   for(let s of [-1,1]){
    if(s===1)continue;
    path(c,[[-63,0],[-143,-93],[-124,-93],[62,0]],white);

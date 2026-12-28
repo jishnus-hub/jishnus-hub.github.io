@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+let ax=0,ay=0,cx=0,cy=0;
 const bot=$('#bot');
 let target=0,yaw=0,look=0,pitch=0,grab=null,wave=-10;
 bot.onpointerdown=e=>{
@@ -56,7 +57,7 @@ function cutaway(c,H,t,alpha){
   c.restore();
  });
 }
-function face(c,H,t,excited){
+function face(c,H,t,excited,mini){
  shell(c,H,278,212,153,88,white,'#c2bfd5',ink,4,1);
  plane(c,H,66,()=>{
   rect(c,-125,-91,250,182,75,'#e3dff0',ink,2.4);
@@ -69,18 +70,9 @@ function face(c,H,t,excited){
   c.restore();
  });
  plane(c,H,80,()=>{
-  let blink=reduced.matches?1:clamp(abs((t+1.7)%4.4-2.2)*9,.08,1);
-  for(const s of [-1,1]){
-   c.save();c.translate(s*48,1);c.scale(1,blink);
-   if(excited)curve(c,'M-14 4Q0 -20 14 4',null,white,9);
-   else {
-    rect(c,-11,-23,22,47,11,'#fdfaff',null);
-    oval(c,-1,13,8,7,'#ded2ff');
-   }
-   c.restore();
-   for(let j=0;j<3;j++)line(c,[[s*69+j*7-4,29],[s*69+j*7-8,37]],'#ecaccc',4);
-  }
-  curve(c,'M-13 23Q0 42 13 23',null,white,5.5);
+  const cycle=[0,1,0,4,3,0,2,5];
+  const mood=excited?4:grab&&!mini?5:cycle[Math.floor(t/2.45)%cycle.length];
+  RobotLab.expression(c,mood,t,mini?cx:yaw,mini?cy:pitch);
  });
 }
 function core(c,F,t){
@@ -110,10 +102,10 @@ function mitten(c,A){
 function robot(c,time,mini){
  let t=reduced.matches?0:time;
  const excited=!mini&&time-wave<1.7;
- const drift=mini?.16*sin(t):yaw;
+ const drift=mini?cx*.48+.11*sin(t):yaw;
  const scroll=mini||reduced.matches?0:clamp(scrollY/innerHeight,0,1);
  const B=joint(origin,300,306+9*sin(2*t)-scroll*22,0,-.16+drift*.45,-.06,-.055+sin(t)*.026+scroll*.26);
- const H=joint(B,0,-85,0,-.145+drift*.57,.035+(mini?0:pitch)+.04*sin(t*1.7),-.072+.04*sin(1.8*t));
+ const H=joint(B,0,-85,0,-.145+drift*.57,.035+(mini?cy*.2:pitch)+.04*sin(t*1.7),-.072+.04*sin(1.8*t));
  // Floating boots on ball joints
  for(const s of [-1,1]){
   const L=joint(B,42*s,141,0,s*.26,-.24,s*-.19+.09*sin(t*2+s));
@@ -162,7 +154,7 @@ function robot(c,time,mini){
  ball(c,tip,16,violet,purple,ink,3.5);
  oval(c,tip[0]-5,tip[1]-6,4.5,3.5,white);
  ear(c,H,-side);
- face(c,H,t,excited);
+ face(c,H,t,excited,mini);
  const age=time-wave;
  if(!mini&&age>.85&&age<5.15)cutaway(c,H,t,clamp(min(age-.85,5.15-age)*3,0,1));
  ear(c,H,side);
@@ -170,14 +162,28 @@ function robot(c,time,mini){
 animate(bot,(c,t,w,h)=>{
  c.scale(w/600,h/600);
  yaw+=(target-yaw)*.12;pitch+=(look-pitch)*.12;
+ if(RobotLab.home){
+  const age=t-wave;
+  RobotLab.draw(c,RobotLab.home,reduced.matches?0:t,age<2?'Wave':'',age,yaw,pitch,true,cutaway);
+  return;
+ }
  oval(c,293,552,93-(reduced.matches?0:12*sin(t*2)),10,'#1e183623');
  robot(c,t,false);
 });
-animate($('#companion'),(c,t,w)=>{
+const companion=$('#companion');
+companion.onpointermove=e=>{
+ const r=companion.getBoundingClientRect();
+ ax=clamp((e.clientX-r.left)*2/r.width-1,-1,1);
+ ay=clamp((e.clientY-r.top)*2/r.height-1,-1,1);
+};
+companion.onpointerleave=companion.onpointercancel=()=>{ax=ay=0};
+animate(companion,(c,t,w)=>{
+ cx+=(ax-cx)*.12;cy+=(ay-cy)*.12;
+ companion.style.transform='perspective(800px) rotateX('+(-cy*10)+'deg) rotateY('+(cx*15)+'deg)';
  c.scale(w/600,w/600);c.translate(0,2);
- oval(c,300,240,214,214,'#ac92f6');
- for(let i=0;i<6;i++)sparkle(c,300+251*cos(i*PI/3+.12),240+212*sin(i*PI/3+.12),14);
- c.save();c.beginPath();c.arc(300,240,214,0,2*PI);c.clip();
- c.translate(-107,-12);c.scale(1.37,1.37);robot(c,t,true);c.restore();
-},24);
+ oval(c,300-14*cx,240-cy*10,214,214,'#ac92f6');
+ for(let i=0;i<6;i++)sparkle(c,300+cx*23+251*cos(i*PI/3+.12),240+cy*20+206*sin(i*PI/3+.12),14);
+ c.save();c.beginPath();c.arc(300-14*cx,240-cy*10,214,0,2*PI);c.clip();
+ c.translate(-107+cx*12,-12+cy*10);c.scale(1.37,1.37);robot(c,t,true);c.restore();
+},36);
 })();

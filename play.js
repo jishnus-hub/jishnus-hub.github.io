@@ -3,25 +3,52 @@
 const sky=$('#sky'),hint=$('#hint'),splash=$('.splash'),start=$('#start'),pause=$('#pause');
 const skills=['Unity','Python','OpenXR','GenAI','OpenUSD','ROS 2','Isaac Sim','Omniverse'];
 const facts=['Unity and C# power my XR projects.','Python connects AI services to interactive 3D scenes.','OpenXR brings gaze and gesture input to VR.','My Unity editor tool turns prompts into game prototypes.','OpenUSD composes layers of a digital twin.','ROS 2 connects robots and simulations.','Isaac Sim models robots and sensors.','Omniverse brings digital twin scenes together.'];
-const levels=[0,-.34,.28,-.45,.39,.04,-.4,.23];
-const instructions='Hold Space, ↑ or the screen to climb. Release to dive.';
+const instructions='Move the mouse, drag or use the arrow keys to fly through the rings.';
 const orange='#ff8038',red='#ed543c',blue='#444c84';
-let state='intro',match=false,held=false,y=0,velocity=0,score=0,lives=3,progress=0,travel=0,hit=0,grace=0,burst=0;
+let state='intro',score=0,lives=3,travel=0,hit=0,burst=0;
+let x=.23,y=.5,tx=x,ty=y,bank=0,ring,trail=[],spark=[],pressed=new Set(),dragging=false;
+const theme=new Audio('assets/flight.mp3'),pick=new Audio('assets/ring.mp3'),bump=new Audio('assets/bump.mp3');
+theme.loop=true;theme.volume=.29;pick.volume=.68;bump.volume=.55;
+let sound=true;
+try{sound=localStorage.flightSound!=='off'}catch{}
+function play(clip){
+ if(!sound)return;
+ if(clip!==theme)clip.currentTime=0;
+ clip.play().catch(()=>{});
+}
+function toggleAudio(){
+ $('#sound').setAttribute('aria-pressed',sound);
+ $('#sound').textContent=sound?'Sound on':'Sound off';
+ if(!sound)[theme,pick,bump].forEach(a=>a.pause());
+ else if(state==='playing')play(theme);
+}
+toggleAudio();
+$('#sound').onclick=()=>{
+ sound=!sound;remember('flightSound',sound?'on':'off');toggleAudio();
+ if(state==='playing')sky.focus({preventScroll:true});
+};
+function spawn(){
+ const previous=ring?.base??.5;
+ const choices=[.23,.37,.51,.66,.79].filter(v=>abs(previous-v)>.19);
+ const base=choices[Math.floor(Math.random()*choices.length)];
+ ring={x:1.07,y:base,base,phase:Math.random()*PI*2,enemy:base>.5?base-.38:base+.38};
+}
 function hud(){
  $('#score').textContent=score+' / 8';
  $('#lives').textContent=lives+(lives===1?' life':' lives');
 }
 function show(mode,title,desc,button){
- state=mode;held=false;
+ state=mode;$('.console').classList.remove('flying');pressed.clear();dragging=false;theme.pause();
  splash.hidden=false;pause.hidden=true;
  $('.splash h3').textContent=title;$('.splash p').textContent=desc;start.textContent=button;
 }
 function begin(resume=false){
  if(!resume){
-  y=velocity=score=progress=travel=hit=burst=0;lives=3;hud();
+  score=travel=hit=burst=bank=0;lives=3;trail=[];spark=[];ring=null;
+  x=tx=.23;y=ty=.5;spawn();hud();theme.currentTime=0;
  }
- state='playing';splash.hidden=true;pause.hidden=false;
- grace=resume?.5:1;held=false;hint.textContent=instructions;
+ state='playing';$('.console').classList.add('flying');splash.hidden=true;pause.hidden=false;
+ hint.textContent=instructions;play(theme);
  sky.focus({preventScroll:true});
  $('.console').scrollIntoView({block:'center',behavior:'instant'});
 }
@@ -30,44 +57,74 @@ function stop(){
  if(state==='playing')show('paused','On hold',score+' of 8 skills collected.','Resume');
 }
 pause.onclick=stop;
+$('#reset').onclick=()=>begin();
 addEventListener('blur',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{
- if(e[0].intersectionRatio<.35)stop();
-},{threshold:[.35]}).observe(sky);
+function visibility(){
+ if(state!=='playing')return;
+ const r=sky.getBoundingClientRect();
+ if(min(innerHeight,r.bottom)-max(0,r.top)<min(innerHeight,r.height)*.28)stop();
+}
+addEventListener('scroll',visibility,{passive:true});
+function steer(e){
+ if(state!=='playing'||(!dragging&&e.pointerType!=='mouse'))return;
+ const r=sky.getBoundingClientRect();
+ tx=clamp((e.clientX-r.x)/r.width,.11,.89);
+ ty=clamp((e.clientY-r.y)/r.height,.12,.89);
+}
 sky.onpointerdown=e=>{
- if(state==='playing'){sky.setPointerCapture(e.pointerId);held=true}
+ if(state!=='playing')return;
+ dragging=true;sky.setPointerCapture(e.pointerId);steer(e);
 };
-sky.onpointerup=sky.onlostpointercapture=sky.onpointercancel=()=>held=false;
+sky.onpointermove=steer;
+sky.onpointerup=sky.onlostpointercapture=sky.onpointercancel=()=>dragging=false;
 addEventListener('keydown',e=>{
- if(state!=='playing'||match||$('dialog').open)return;
+ if(state!=='playing')return;
  if(e.key==='Escape'||e.code==='KeyP')stop();
- if((e.code==='Space'||e.code==='ArrowUp')&&e.target===sky){
-  e.preventDefault();held=true;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&e.target===sky){
+  e.preventDefault();pressed.add(e.code);
  }
 });
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')held=false});
-function update(dt){
- if(grace>0){
-  grace-=dt;if(!held)return;grace=0;
+addEventListener('keyup',e=>pressed.delete(e.code));
+function finish(got,collision=false){
+ if(got){
+  hint.textContent=facts[score];score++;burst=.68;play(pick);
+  if(score===8)show('won','All aboard!','You collected all eight skills.','Fly again');
+ }else{
+  lives--;hit=.42;play(bump);
+  hint.textContent=collision?'Balloon hit. Watch for the red markers.':'Ring missed. Guide the pilot through its centre.';
+  if(!lives)show('lost','Flight over',score+' of 8 skills collected.','Try again');
  }
- velocity=clamp(velocity+(held?-2.45:2.05)*dt,-1.15,1.15);
- y=clamp(y+velocity*dt,-.85,.85);
- if(abs(y)>=.85)velocity=0;
- progress+=dt/(3.85-score*.12);
- travel+=dt;burst=max(0,burst-dt);hit=max(0,hit-dt);
- if(progress>=1){
-  if(abs(y-levels[score])<.34){
-   hint.textContent=facts[score];score++;burst=.7;
-   if(score===8)show('won','All aboard!','You collected all eight skills.','Fly again');
-  }else{
-   lives--;hit=.5;
-   hint.textContent=abs(y-levels[score])>.53?'Balloon hit! Line up with the next ring.':'Ring missed. Aim for its center.';
-   if(!lives)show('lost','Flight over',score+' of 8 skills collected. Try short taps to stay level.','Try again');
-  }
-  hud();progress=0;
- }
+ const px=x,py=y;
+ spark=Array.from({length:22},(_,i)=>({px,py,vx:cos(i*2.4)*(.04+.17*Math.random()),vy:sin(i*2.4)*(.09+.25*Math.random()),life:.7,col:got?['#fff','#ffcd49','#ad6fff'][i%3]:orange}));
+ hud();spawn();
 }
+function update(dt,w,h){
+ const speed=.62*dt;
+ tx=clamp(tx+speed*(Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'))),.11,.89);
+ ty=clamp(ty+speed*1.45*(Number(pressed.has('ArrowDown'))-Number(pressed.has('ArrowUp')||pressed.has('Space'))),.12,.89);
+ const blend=1-Math.exp(-10*dt);
+ bank+=(clamp((ty-y)*2,-.36,.36)-bank)*blend;
+ x+=(tx-x)*blend;y+=(ty-y)*blend;
+ travel+=dt;hit=max(0,hit-dt);burst=max(0,burst-dt);
+ trail.unshift({x,y});if(trail.length>22)trail.pop();
+ for(const p of spark){p.px+=p.vx*dt;p.py+=p.vy*dt;p.life-=dt;p.vy+=dt*.3}
+ ring.x-=dt*(.215+.014*score);
+ ring.y=ring.base+.04*sin(travel*2+ring.phase);
+ const r=radius(w,h);
+ if(Math.hypot((ring.x-x)*w,(ring.y-y)*h)<r*1.1)finish(true);
+ else if(Math.hypot((ring.x-x)*w,(ring.enemy-y)*h)<r*.92)finish(false,true);
+ else if(ring.x<-.05)finish(false);
+}
+function radius(w,h){return clamp(min(w*.096,h*.106),24,62)}
+all('.switch button').forEach((button,i)=>button.onclick=()=>{
+ if(button.getAttribute('aria-pressed')==='true')return;
+ stop();
+ $('.console').hidden=i===1;$('#builder').hidden=i===0;
+ all('.switch button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+ $('.switch').scrollIntoView({block:'start'});
+});
+
 // Build the aircraft as a hierarchy of ellipsoids, wing spars, and a
 // rotating propeller. Surface polygons are sorted in view space.
 function airplane(c,x,y,size,yaw,pitch,roll,t){
@@ -157,113 +214,60 @@ function balloon(c,x,y,r){
  line(c,[[-7,-7],[7,7]],white,4);line(c,[[7,-7],[-7,7]],white,4);c.restore();
 }
 animate(sky,(c,time,w,h,dt)=>{
- if(state==='playing')update(dt);
- const narrow=w<650&&h>350,playing=state==='playing',t=playing?travel:reduced.matches?0:time;
- const mid=playing?w*.25:w*.5,H=h*.5;
- const grad=c.createLinearGradient(0,0,0,h);
- grad.addColorStop(0,'#7ec6fa');grad.addColorStop(.66,'#ffe1bc');grad.addColorStop(1,'#f5af9e');
- c.fillStyle=grad;c.fillRect(0,0,w,h);
- oval(c,w*.73,h*.39,h*.23,h*.23,'#fff3b9');
- c.save();
- if(!playing)c.globalAlpha=.62;
- for(let i=0;i<15;i++){
-  let z=(i*.631+t*.055)%1;
-  const scale=.2/(1.2-z);
-  const X=w*.5+(i%2?1:-1)*w*(.24+(.113*i)%1)*scale;
-  const Y=H+h*(.2+sin(i*54)*.96)*scale;
-  cloud(c,X,Y,scale*1.9);
+ if(state==='playing')update(dt,w,h);
+ const playing=state==='playing',t=playing?travel:reduced.matches?0:time;
+ const narrow=w<650&&h>350;
+ const skyBlue=c.createLinearGradient(0,0,0,h);
+ skyBlue.addColorStop(0,'#83cafa');skyBlue.addColorStop(.64,'#ffe0b5');skyBlue.addColorStop(1,'#ffb7ac');
+ c.fillStyle=skyBlue;c.fillRect(0,0,w,h);
+ oval(c,w*.74,h*.35,h*.2,h*.2,'#fff3bc');
+ for(let i=0;i<12;i++){
+  const z=(i*.317)%1,sp=.021+.026*z;
+  const X=(((i*.615-t*sp)%1+1)%1)*(w+300)-150;
+  const Y=h*(.11+.72*((i*.423)%1));
+  cloud(c,X,Y,(.33+z*.69)*min(1,w/650));
  }
  for(let i=0;i<6;i++){
-  let z=(i*.425+t*.08)%1;
-  const scale=.32/(1.23-z);
-  island(c,w*.5+(i%2?1:-1)*w*.51*scale,H+h*(.19+cos(i*41)*.42)*scale,scale*w/950);
+  const z=(i*.75)%1;
+  const X=(((i*.315-t*(.046+.035*z))%1+1)%1)*(w+280)-140;
+  island(c,X,h*(.76+.18*sin(i*5.55)),(.45+z*.7)*min(1,w/550));
  }
- c.restore();
  if(!playing){
   const fade=narrow?c.createLinearGradient(0,0,0,h):c.createLinearGradient(0,0,w,0);
-  fade.addColorStop(0,narrow?'#fff6db88':'#fff6db00');fade.addColorStop(.42,narrow?'#fff6dbba':'#fff6db00');fade.addColorStop(.55,narrow?'#fff6db00':'#fff6dbad');fade.addColorStop(1,'#fff6db00');c.fillStyle=fade;c.fillRect(0,0,w,h);
-  airplane(c,narrow?mid:w*.245,h*(narrow?.73:.51)+10*sin(t*2),min(w/(narrow?350:820),h/320),1.04+.22*sin(t),.11,-.14+.08*sin(t*2),t);
+  fade.addColorStop(0,narrow?'#fff6dbbb':'#fff6db00');fade.addColorStop(.42,narrow?'#fff6dbcc':'#fff6db00');fade.addColorStop(.55,narrow?'#fff6db00':'#fff6dbbe');fade.addColorStop(1,narrow?'#fff6db00':'#fff6db99');c.fillStyle=fade;c.fillRect(0,0,w,h);
+  airplane(c,narrow?w*.5:w*.245,h*(narrow?.735:.51)+8*sin(t*2),min(w/(narrow?350:820),h/330),1.45+.06*sin(t),.1,-.06+.06*sin(t*2),t);
   return;
  }
- const level=levels[score],depth=.44+.56*(.45*progress+.55*progress**3);
- const x=mid+(1-progress)*w*.61,center=H+level*h*.39;
- const radius=h*.39*.34*depth;
- const size=min(w/920,h/810);
- for(const s of [-1,1]){
-  balloon(c,x+s*radius*.57,center+s*radius*1.71,radius*.64);
+ const px=w*x,py=h*y,gx=w*ring.x,gy=h*ring.y,r=radius(w,h);
+ const size=min(w/1050,h/865);
+ for(let i=1;i<trail.length;i++){
+  const p=trail[i],u=i/trail.length;
+  c.globalAlpha=.56*(1-u);
+  oval(c,p.x*w-size*(122+i*12),p.y*h+2*sin(t*12+i),size*(13+i*.6),size*(8+i*.5),white);
  }
- oval(c,x,center,radius*1.42,radius,null,'#503994',max(5,depth*14));
- oval(c,x,center-2,radius*1.42,radius,null,'#c3a1ff',max(3,depth*8));
- const labelY=clamp(center-radius*2.5-13,64,h-55);
- c.fillStyle=ink;c.font='bold 16px Jakarta, sans-serif';c.textAlign='center';
- c.fillText(skills[score],clamp(x,60,w-60),labelY);
- let py=H+y*h*.39;
- line(c,[[mid+size*103,py],[mid+size*114,py]],ink,3);
- airplane(c,mid,py,size,2.12+.06*sin(t*2),.09+velocity*.27,.11*sin(t*3),t);
- if(burst>0){
-  const d=1-burst/.7;
-  for(let i=0;i<14;i++){
-   const r=(65+110*d)*size,a=i*PI/7;
-   sparkle(c,mid+r*cos(a),py+r*sin(a),13*(1-d),i%2?'#fff99e':white);
-  }
+ c.globalAlpha=1;
+ balloon(c,gx,h*ring.enemy,r*.69);
+ c.save();c.translate(gx,gy);
+ c.shadowColor='#914ae9';c.shadowBlur=14;
+ oval(c,0,0,r*.85,r,'#ffffff29','#5f3fad',r*.25);
+ c.shadowBlur=0;
+ oval(c,0,0,r*.85,r,null,'#d6baff',r*.13);
+ for(let i=0;i<4;i++)sparkle(c,r*.86*cos(t*2+i*PI*.5),r*sin(t*2+i*PI*.5),r*.18);
+ c.restore();
+ const label=skills[score],lx=clamp(gx,54,w-54),ly=gy>h*.38?gy-r-24:gy+r+24;
+ if(gx<w+5&&gx>-2){
+  c.font='bold '+(narrow?12:14)+'px Jakarta, sans-serif';c.textAlign='center';
+  const width=c.measureText(label).width+22;
+  rect(c,lx-width/2,ly-13,width,26,13,ink,null);
+  c.fillStyle=white;c.fillText(label,lx,ly+5);
  }
- if(hit>0){c.fillStyle='rgba(255,50,40,'+hit*.45+')';c.fillRect(0,0,w,h)}
+ airplane(c,px,py,size,PI*.5,.10,bank,t);
+ for(const p of spark)if(p.life>0){
+  c.globalAlpha=min(1,p.life*3);
+  sparkle(c,p.px*w,p.py*h,min(12,r*.24)*p.life*1.55,p.col);
+ }
+ c.globalAlpha=1;
+ if(hit>0){c.fillStyle='rgba(236,40,24,'+hit*.46+')';c.fillRect(0,0,w,h)}
+ if(burst>0){c.fillStyle=ink;c.font='800 18px Jakarta, sans-serif';c.textAlign='center';c.fillText('+1',px,max(26,py-45-(.68-burst)*54))}
 },50);
-// Twin Match uses CSS perspective for the card deck and keyboard-native buttons.
-const entries=[
- ['Omniverse','OpenUSD layers let independent teams work on a shared scene.','#c6b5ff'],
- ['AeroVerse','AeroVerse supports hands-free in-flight entertainment.','#a5e1fc'],
- ['Isaac Sim','Simulated sensors help test robotics workflows.','#ffbf96'],
- ['Unity XR','I use Unity and C# to build multiplayer VR experiences.','#a4edd0'],
- ['MCA','I study AI and Analytics at Amrita alongside my work.','#ffd38a'],
- ['Mentoring','I’ve mentored more than 500 engineers at TCS.','#ffbbd7']
-];
-let timer;
-function shuffle(){
- clearTimeout(timer);
- let first=null,locked=false,pairs=0,moves=0;
- const deck=[...entries,...entries];
- for(let i=deck.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [deck[i],deck[j]]=[deck[j],deck[i]];
- }
- const grid=$('#cards');grid.replaceChildren();
- $('#moves').textContent='0 moves';$('#pairs').textContent='0 / 6';
- hint.textContent='Flip two cards to find a pair. Match all six.';
- deck.forEach((entry,i)=>{
-  const tile=document.createElement('button');
-  tile.className='tile';tile.style.setProperty('--face',entry[2]);
-  const label='Card '+(i+1);
-  tile.setAttribute('aria-label',label);
-  tile.innerHTML='<span><img src="assets/mark.svg" alt=""></span><span aria-hidden="true">'+entry[0]+'</span>';
-  grid.appendChild(tile);
-  tile.onclick=()=>{
-   if(locked||tile.classList.contains('open'))return;
-   tile.classList.add('open');tile.setAttribute('aria-label',entry[0]);
-   if(!first){first={tile,entry,label};return}
-   $('#moves').textContent=++moves+(moves===1?' move':' moves');
-   if(first.entry===entry){
-    first.tile.disabled=tile.disabled=true;first=null;
-    $('#pairs').textContent=++pairs+' / 6';
-    hint.textContent=pairs===6?'All six pairs in '+moves+' moves! '+entry[1]:entry[1];
-   }else{
-    locked=true;
-    timer=setTimeout(()=>{
-     first.tile.classList.remove('open');tile.classList.remove('open');
-     first.tile.setAttribute('aria-label',first.label);tile.setAttribute('aria-label',label);
-     locked=false;first=null;
-    },960);
-   }
-  };
- });
-}
-all('.switch button').forEach((button,i)=>button.onclick=()=>{
- if(match===!!i)return;
- match=!!i;stop();
- $('#flight').hidden=match;$('#match').hidden=!match;
- all('.switch button').forEach(b=>b.setAttribute('aria-pressed',b===button));
- if(match)shuffle();else hint.textContent=instructions;
- $('.switch').scrollIntoView({block:'start'});
-});
-$('#reset').onclick=()=>match?shuffle():begin();
 })();
