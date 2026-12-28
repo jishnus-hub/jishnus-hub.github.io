@@ -15,11 +15,14 @@ function setMotion(enabled){
  b.querySelector('path').setAttribute('d',enabled?'M8 5v14M16 5v14':'M7 4l12 8-12 8Z');
  dispatchEvent(new Event('motionchange'));
 }
+function updateBarColour(){
+ $('meta[name="theme-color"]').content=getComputedStyle(document.body).backgroundColor;
+}
 function setTheme(dark){
  root.dataset.theme=dark?'dark':'light';
  const label=dark?'Use light theme':'Use dark theme';
  $('#theme').title=label;$('#theme').setAttribute('aria-label',label);
- $('meta[name="theme-color"]').content=dark?'#171620':'#faf9f5';
+ updateBarColour();
 }
 setTheme(root.dataset.theme==='dark');
 setMotion(!reduced.matches);
@@ -27,7 +30,7 @@ $('#theme').onclick=()=>{setTheme(root.dataset.theme!=='dark');remember('portfol
 $('#motion').onclick=()=>{setMotion(reduced.matches);remember('portfolioMotion',root.dataset.motion)};
 const {sin,cos,PI,abs,min,max}=Math;
 const clamp=(x,a,b)=>max(a,min(x,b));
-const ink='#191823', white='#fffef8', lilac='#ad92ff', shadow='#cbc9dc';
+const ink='#191823', white='#fffef8', shadow='#cbc9dc';
 const star='<svg aria-hidden="true"><use href="#star"/></svg>';
 const tools=['Unity','OpenUSD','Python','Omniverse','C#','Isaac Sim','OpenXR','Blender','FastAPI','ROS 2'];
 $('#belt').innerHTML=('<div>'+tools.map(t=>'<strong>'+t+'</strong>'+star).join('')+'</div>').repeat(2);

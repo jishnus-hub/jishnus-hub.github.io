@@ -226,9 +226,21 @@ const RobotLab=(()=>{
   for(let i=0;i<5;i++)sparkle(c,300+248*cos(i*1.26+.2),296+209*sin(i*1.26+.2),13+4*sin(t*2+i));
   draw(c,parts,t,action,age,angle+.12*sin(t),.03);
  },36);
+ // Set the page and canvas colours from the same palette. Custom parts
+ // are only promoted to the hero when the visitor chooses to do so.
+ function applyPalette(){
+  const i=parts.Colour;
+  const [accent,shade,tint]=palette[i];
+  const [hue,deep]=[[257,'#5838bb'],[164,'#086a5f'],[350,'#ad2b4b'],[40,'#894500'],[204,'#155d9f']][i];
+  root.dataset.palette=options.Colour[i].toLowerCase();
+  for(const [token,value] of Object.entries({accent,shade,tint,hue,deep})){
+   root.style.setProperty('--'+token,value);
+  }
+  updateBarColour();
+ }
  function update(){
-  panel.style.setProperty('--accent',palette[parts.Colour][0]);
-  panel.style.setProperty('--tint',palette[parts.Colour][2]);
+  applyPalette();
+
   all('#presets button').forEach((b,i)=>b.setAttribute('aria-pressed',keys.slice(0,5).every(k=>parts[k]===i)));
   all('#swatches button').forEach((b,i)=>b.setAttribute('aria-pressed',parts.Colour===i));
   $('#colour').textContent=options.Colour[parts.Colour];
@@ -251,7 +263,11 @@ const RobotLab=(()=>{
   row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{parts[key]=(parts[key]+(j?1:4))%5;update()});
   $('#parts').appendChild(row);
  }
- $('#shuffle').onclick=()=>{keys.forEach(k=>parts[k]=Math.floor(Math.random()*5));update();trigger('Dance')};
+ $('#shuffle').onclick=()=>{
+  keys.slice(0,5).forEach(k=>parts[k]=Math.floor(Math.random()*5));
+  parts.Colour=(parts.Colour+1+Math.floor(Math.random()*4))%5;
+  update();trigger('Dance');
+ };
  $('#restore').onclick=()=>{
   parts=make(0);home=null;remember('homeBot','null');trigger('');update();
   $('#builderStatus').textContent='Original homepage robot restored.';
@@ -263,5 +279,8 @@ const RobotLab=(()=>{
   $('#top').scrollIntoView({block:'start'});
  };
  update();
- return {expression,draw,get home(){return home}};
+ return {expression,draw,
+  get colours(){return palette[parts.Colour]},
+  get home(){return home?{...home,Colour:parts.Colour}:null}
+ };
 })();

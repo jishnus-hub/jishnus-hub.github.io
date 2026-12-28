@@ -3,7 +3,10 @@
 const sky=$('#sky'),hint=$('#hint'),splash=$('.splash'),start=$('#start'),pause=$('#pause');
 const skills=['Unity','Python','OpenXR','GenAI','OpenUSD','ROS 2','Isaac Sim','Omniverse'];
 const facts=['Unity and C# power my XR projects.','Python connects AI services to interactive 3D scenes.','OpenXR brings gaze and gesture input to VR.','My Unity editor tool turns prompts into game prototypes.','OpenUSD composes layers of a digital twin.','ROS 2 connects robots and simulations.','Isaac Sim models robots and sensors.','Omniverse brings digital twin scenes together.'];
-const instructions='Move the mouse, drag or use the arrow keys to fly through the rings.';
+const instructions='Steer through rings. Click, press Space or tap Fire to shoot balloons and barriers.';
+const aim='Line up with the bullseye. Click, press Space or tap Fire.';
+const fire=$('#fire');
+let barrier=null,shots=[],reload=0;
 const orange='#ff8038',red='#ed543c',blue='#444c84';
 let state='intro',score=0,lives=3,travel=0,hit=0,burst=0;
 let x=.23,y=.5,tx=x,ty=y,bank=0,ring,trail=[],spark=[],pressed=new Set(),dragging=false;
@@ -33,22 +36,68 @@ function spawn(){
  const base=choices[Math.floor(Math.random()*choices.length)];
  ring={x:1.07,y:base,base,phase:Math.random()*PI*2,enemy:base>.5?base-.38:base+.38};
 }
+// Rings stop spawning until the current gate has actually been destroyed.
+function gate(retry=false){
+ const base=({2:.34,4:.7,6:.43})[score];
+ barrier={x:1.04,y:base,base,time:0};
+ shots=[];reload=0;fire.classList.add('ready');
+ hint.textContent=retry?'Barrier hit. Try again. '+aim:aim;
+}
+function launch(){
+ if(state!=='playing'||reload>0)return;
+ shots.push({x,y});
+ reload=.36;
+}
+fire.onclick=()=>{launch();sky.focus({preventScroll:true})};
+function shatter(px,py){
+ play(bump);
+ spark=Array.from({length:42},(_,i)=>({px,py,vx:cos(i*2.4)*(.09+.25*Math.random()),vy:sin(i*2.4)*(.13+.4*Math.random()),life:.8,col:[orange,'#ffdc67',white,RobotLab.colours[0]][i%4]}));
+}
+function obstacles(dt,w,h){
+ const r=radius(w,h);
+ if(barrier){
+  barrier.time+=dt;
+  barrier.x-=dt*(.144+.006*score);
+  barrier.y=barrier.base+.05*sin(barrier.time*(1.2+score*.09));
+ }
+ for(let i=shots.length-1;i>=0;i--){
+  const p=shots[i];
+  p.x+=dt*1.45;
+  if(barrier&&p.x>=barrier.x-r*.26/w){
+   shots.splice(i,1);
+   if(abs(p.y-barrier.y)*h<r*1.06){
+    shatter(barrier.x,barrier.y);barrier=null;shots=[];
+    fire.classList.remove('ready');
+    hint.textContent='Barrier cleared. Fly through the next ring.';
+    spawn();return;
+   }
+   play(bump);hint.textContent='Missed. '+aim;
+  }else if(!barrier&&!ring.popped&&abs(p.x-ring.x)*w<r*.89&&abs(p.y-ring.enemy)*h<r*.81){
+   shots.splice(i,1);ring.popped=true;shatter(ring.x,ring.enemy);
+  }else if(p.x>1.08)shots.splice(i,1);
+ }
+ if(barrier&&barrier.x<=x+.11){
+  lives--;hit=.42;play(bump);hud();
+  if(lives)gate(true);
+  else show('lost','Flight over','The barrier stopped you. Aim at the bullseye and fire.','Try again');
+ }
+}
 function hud(){
  $('#score').textContent=score+' / 8';
  $('#lives').textContent=lives+(lives===1?' life':' lives');
 }
 function show(mode,title,desc,button){
  state=mode;$('.console').classList.remove('flying');pressed.clear();dragging=false;theme.pause();
- splash.hidden=false;pause.hidden=true;
+ splash.hidden=false;pause.hidden=fire.hidden=true;
  $('.splash h3').textContent=title;$('.splash p').textContent=desc;start.textContent=button;
 }
 function begin(resume=false){
  if(!resume){
   score=travel=hit=burst=bank=0;lives=3;trail=[];spark=[];ring=null;
-  x=tx=.23;y=ty=.5;spawn();hud();theme.currentTime=0;
+  x=tx=.23;y=ty=.5;barrier=null;shots=[];reload=0;fire.classList.remove('ready');spawn();hud();theme.currentTime=0;
  }
- state='playing';$('.console').classList.add('flying');splash.hidden=true;pause.hidden=false;
- hint.textContent=instructions;play(theme);
+ state='playing';$('.console').classList.add('flying');splash.hidden=true;pause.hidden=fire.hidden=false;
+ hint.textContent=barrier?aim:instructions;play(theme);
  sky.focus({preventScroll:true});
  $('.console').scrollIntoView({block:'center',behavior:'instant'});
 }
@@ -74,14 +123,17 @@ function steer(e){
 }
 sky.onpointerdown=e=>{
  if(state!=='playing')return;
+ sky.focus({preventScroll:true});
  dragging=true;sky.setPointerCapture(e.pointerId);steer(e);
+ if(e.button===0&&e.pointerType!=='touch')launch();
 };
 sky.onpointermove=steer;
 sky.onpointerup=sky.onlostpointercapture=sky.onpointercancel=()=>dragging=false;
 addEventListener('keydown',e=>{
  if(state!=='playing')return;
  if(e.key==='Escape'||e.code==='KeyP')stop();
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&e.target===sky){
+ if(e.code==='Space'&&e.target===sky){e.preventDefault();if(!e.repeat)launch();return}
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&e.target===sky){
   e.preventDefault();pressed.add(e.code);
  }
 });
@@ -96,24 +148,30 @@ function finish(got,collision=false){
   if(!lives)show('lost','Flight over',score+' of 8 skills collected.','Try again');
  }
  const px=x,py=y;
- spark=Array.from({length:22},(_,i)=>({px,py,vx:cos(i*2.4)*(.04+.17*Math.random()),vy:sin(i*2.4)*(.09+.25*Math.random()),life:.7,col:got?['#fff','#ffcd49','#ad6fff'][i%3]:orange}));
- hud();spawn();
+ spark=Array.from({length:22},(_,i)=>({px,py,vx:cos(i*2.4)*(.04+.17*Math.random()),vy:sin(i*2.4)*(.09+.25*Math.random()),life:.7,col:got?['#fff','#ffcd49',RobotLab.colours[0]][i%3]:orange}));
+ hud();
+ if(got&&[2,4,6].includes(score))gate();else spawn();
 }
 function update(dt,w,h){
  const speed=.62*dt;
  tx=clamp(tx+speed*(Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'))),.11,.89);
- ty=clamp(ty+speed*1.45*(Number(pressed.has('ArrowDown'))-Number(pressed.has('ArrowUp')||pressed.has('Space'))),.12,.89);
- const blend=1-Math.exp(-10*dt);
+ ty=clamp(ty+speed*1.45*(Number(pressed.has('ArrowDown'))-Number(pressed.has('ArrowUp'))),.12,.89);
+ const blend=1-Math.exp(-5.65*dt);
  bank+=(clamp((ty-y)*2,-.36,.36)-bank)*blend;
- x+=(tx-x)*blend;y+=(ty-y)*blend;
+ // The camera pulls back for a gate, leaving room for several shots.
+ x+=((barrier?min(tx,.26):tx)-x)*blend;y+=(ty-y)*blend;
  travel+=dt;hit=max(0,hit-dt);burst=max(0,burst-dt);
  trail.unshift({x,y});if(trail.length>22)trail.pop();
  for(const p of spark){p.px+=p.vx*dt;p.py+=p.vy*dt;p.life-=dt;p.vy+=dt*.3}
+ reload=max(0,reload-dt);
+ const approaching=!!barrier;
+ obstacles(dt,w,h);
+ if(approaching)return;
  ring.x-=dt*(.215+.014*score);
  ring.y=ring.base+.04*sin(travel*2+ring.phase);
  const r=radius(w,h);
  if(Math.hypot((ring.x-x)*w,(ring.y-y)*h)<r*1.1)finish(true);
- else if(Math.hypot((ring.x-x)*w,(ring.enemy-y)*h)<r*.92)finish(false,true);
+ else if(!ring.popped&&Math.hypot((ring.x-x)*w,(ring.enemy-y)*h)<r*.92)finish(false,true);
  else if(ring.x<-.05)finish(false);
 }
 function radius(w,h){return clamp(min(w*.096,h*.106),24,62)}
@@ -213,6 +271,32 @@ function balloon(c,x,y,r){
  oval(c,0,0,30,32,'#ca3441');oval(c,-4,-4,26,28,red);oval(c,-13,-13,5,9,'#ffb48e',null,0,.55);
  line(c,[[-7,-7],[7,7]],white,4);line(c,[[7,-7],[-7,7]],white,4);c.restore();
 }
+function drawGate(c,w,h,r,t){
+ c.save();c.translate(barrier.x*w,0);
+ const l=r*.44;
+ rect(c,-l,-5,l*2,h+10,0,'#393653',ink,3);
+ for(let i=-1;i<h/(l*1.8);i++){
+  const z=i*l*1.8;
+  path(c,[[-l,z+l*.96],[l,z],[l,z+l*.91],[-l,z+l*1.87]],'#ffbf3f',null);
+ }
+ for(let side of [-1,1])line(c,[[l*side,0],[l*side,h]],ink,3);
+ c.translate(0,barrier.y*h);
+ oval(c,0,0,r*1.12,r*1.12,white,ink,4);
+ for(const n of [.94,.69,.46,.22])oval(c,0,0,r*n,r*n,(n===.94||n===.46)?red:white);
+ c.globalAlpha=.48+.23*cos(7*t);
+ c.setLineDash([5,8]);line(c,[[-w,0],[-r*1.12,0]],ink,2);
+ c.restore();
+}
+function missile(c,p,w,h,r,t){
+ c.save();c.translate(p.x*w,p.y*h);
+ const scale=clamp(r/42,.65,1.12);
+ c.scale(scale,scale);
+ path(c,[[-10,-5],[-28-7*sin(t*62),0],[-10,5]],'#ffb32e',null);
+ path(c,[[-6,0],[-15,-10],[-4,-8],[2,0],[-4,8],[-15,10]],red,ink,1.8);
+ rect(c,-12,-5,23,10,4,white,ink,2);
+ path(c,[[5,-5],[15,0],[5,5]],red,ink,1.8);
+ c.restore();
+}
 animate(sky,(c,time,w,h,dt)=>{
  if(state==='playing')update(dt,w,h);
  const playing=state==='playing',t=playing?travel:reduced.matches?0:time;
@@ -246,12 +330,14 @@ animate(sky,(c,time,w,h,dt)=>{
   oval(c,p.x*w-size*(122+i*12),p.y*h+2*sin(t*12+i),size*(13+i*.6),size*(8+i*.5),white);
  }
  c.globalAlpha=1;
- balloon(c,gx,h*ring.enemy,r*.69);
+ if(barrier)drawGate(c,w,h,r,t);
+ else{
+ if(!ring.popped)balloon(c,gx,h*ring.enemy,r*.69);
  c.save();c.translate(gx,gy);
- c.shadowColor='#914ae9';c.shadowBlur=14;
- oval(c,0,0,r*.85,r,'#ffffff29','#5f3fad',r*.25);
+ c.shadowColor=RobotLab.colours[1];c.shadowBlur=14;
+ oval(c,0,0,r*.85,r,'#ffffff29',RobotLab.colours[1],r*.25);
  c.shadowBlur=0;
- oval(c,0,0,r*.85,r,null,'#d6baff',r*.13);
+ oval(c,0,0,r*.85,r,null,RobotLab.colours[2],r*.13);
  for(let i=0;i<4;i++)sparkle(c,r*.86*cos(t*2+i*PI*.5),r*sin(t*2+i*PI*.5),r*.18);
  c.restore();
  const label=skills[score],lx=clamp(gx,54,w-54),ly=gy>h*.38?gy-r-24:gy+r+24;
@@ -261,6 +347,8 @@ animate(sky,(c,time,w,h,dt)=>{
   rect(c,lx-width/2,ly-13,width,26,13,ink,null);
   c.fillStyle=white;c.fillText(label,lx,ly+5);
  }
+ }
+ for(const p of shots)missile(c,p,w,h,r,t);
  airplane(c,px,py,size,PI*.5,.10,bank,t);
  for(const p of spark)if(p.life>0){
   c.globalAlpha=min(1,p.life*3);
