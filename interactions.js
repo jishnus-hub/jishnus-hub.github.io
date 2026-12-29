@@ -11,13 +11,23 @@
   }
   checkView();
  }
+ function openWarehouse(){
+  if(location.hash!=='#warehouse')return;
+  select('warehouse');
+  requestAnimationFrame(()=>$('.switch').scrollIntoView({behavior:'instant',block:'start'}));
+ }
+ openWarehouse();
+ addEventListener('hashchange',openWarehouse);
  choices.forEach(button=>button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return;
-  select(button.getAttribute('aria-controls'));
+  const id=button.getAttribute('aria-controls');
+  select(id);
+  if(id==='warehouse'||location.hash==='#warehouse')history.replaceState(null,'',id==='warehouse'?'#warehouse':'#play');
   $('.switch').scrollIntoView({block:'start'});
  });
  $('#customise').onclick=e=>{
   e.preventDefault();select('builder');
+  if(location.hash==='#warehouse')history.replaceState(null,'','#play');
   $('.switch').scrollIntoView({block:'start'});
   choices[0].focus({preventScroll:true});
  };
@@ -108,4 +118,56 @@
  $('#theme').addEventListener('click',()=>ripple($('#theme')));
  $('#useBot').addEventListener('click',()=>ripple($('#bot')));
  addEventListener('pageshow',()=>requestAnimationFrame(()=>ripple($('#bot'))));
+})();
+
+// Build the name in three courses, using the browser's actual glyph positions.
+// The real text stays in place for selection, screen readers and font loading.
+(() => {
+ const name=$('h1'),word=name.querySelector('.depthTitle');
+ const source=word.firstChild,letters=source.textContent;
+ let cleanup=0;
+ function clear(){
+  clearTimeout(cleanup);
+  name.classList.remove('assembling');
+  name.querySelector('.assembly')?.remove();
+ }
+ function assemble(){
+  if(reduced.matches||name.classList.contains('assembling')||document.hidden)return;
+  const box=word.getBoundingClientRect();
+  if(!box.width||box.bottom<0||box.top>=innerHeight)return;
+  const scene=document.createElement('span');
+  scene.className='assembly';scene.setAttribute('aria-hidden','true');
+  const range=document.createRange();
+  let column=0;
+  for(let i=0;i<letters.length;i++){
+   if(letters[i]===' ')continue;
+   range.setStart(source,i);range.setEnd(source,i+1);
+   const rect=range.getBoundingClientRect();
+   const left=(rect.left-box.left)/box.width*100;
+   const width=rect.width/box.width*100;
+   for(let row=0;row<3;row++){
+    const part=document.createElement('span');
+    part.className='course';
+    const top=[63,41,0][row],bottom=[0,37,59][row];
+    part.style.left=left+'%';part.style.width=width+'%';
+    part.style.setProperty('--mask','inset('+top+'% -45% '+bottom+'% -45%)');
+    part.style.transformOrigin='50% '+[73,52,26][row]+'%';
+    part.style.setProperty('--delay',(column*64+row*180)+'ms');
+    part.style.setProperty('--turn',(column%2?1:-1)*(20+row*9)+'deg');
+    part.style.setProperty('--shift',(column%2?1:-1)*(.12+row*.08)+'em');
+    for(let n=0;n<3;n++){
+     const face=document.createElement('span');face.textContent=letters[i];part.append(face);
+    }
+    scene.append(part);
+   }
+   column++;
+  }
+  name.append(scene);name.classList.add('assembling');
+  cleanup=setTimeout(clear,1500);
+ }
+ name.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')assemble()});
+ name.addEventListener('click',assemble);
+ addEventListener('motionchange',clear);
+ addEventListener('resize',clear);
+ document.fonts.ready.then(()=>requestAnimationFrame(assemble));
 })();

@@ -25,15 +25,23 @@ let current=0;
 function cover(p){
  return '<div class="cover" style="--bg:'+p[3]+'"><canvas width="620" height="400" aria-hidden="true"></canvas></div>';
 }
+// The expanded view has its own responsive canvas. Keep a single renderer
+// across all six projects so opening the next one never leaves a loop behind.
+const detail=$('#detail');
+detail.innerHTML=cover(projects[0])+'<div class="copy" tabindex="0"><small></small><h3 id="title"></h3><p></p><p></p><button class="btn dark">Next project <svg><use href="#arrow"/></svg></button></div>';
+const illustration=detail.querySelector('canvas'),copy=detail.querySelector('.copy');
+animate(illustration,(c,t,w,h)=>draw(c,current,reduced.matches?1:t,w,h,0),30);
 function openProject(i){
  const p=projects[i];current=i;
- $('#detail').innerHTML=cover(p)+'<div class="copy"><small>'+p[4]+'</small><h3 id="title">'+p[0]+'</h3><p>'+p[5]+'</p><p>'+p[6]+'</p><button class="btn dark">Next project</button></div>';
- $('#detail button').onclick=()=>openProject(pool[wrap(pool.indexOf(current)+1)]);
+ detail.querySelector('.cover').style.setProperty('--bg',p[3]);
+ copy.querySelector('small').textContent=p[4];
+ $('#title').textContent=p[0];
+ copy.querySelectorAll('p').forEach((el,k)=>el.textContent=p[5+k]);
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;
- const canvas=$('dialog canvas');
- draw(canvas.getContext('2d'),i,1,620,400,0);
+ copy.scrollTop=0;
+ $('.close').focus({preventScroll:true});
 }
+copy.querySelector('button').onclick=()=>openProject(pool[wrap(pool.indexOf(current)+1)]);
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 $('.close').onclick=()=>dialog.close();
 const track=$('#track'),rail=$('#projects'),dots=$('#dots');
@@ -75,7 +83,12 @@ function render(shift=0){
   const visible=k>0&&k<=count;
   card.setAttribute('aria-hidden',!visible);card.tabIndex=visible?0:-1;
   const canvas=card.querySelector('canvas');
-  canvas.width=620;canvas.height=400;draw(canvas.getContext('2d'),i,1,620,400,0);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w&&h){
+   const ctx=canvas.getContext('2d');
+   ctx.save();ctx.scale(canvas.width/w,canvas.height/h);
+   ctx.clearRect(0,0,w,h);draw(ctx,i,1,w,h,0);ctx.restore();
+  }
  });
  step=slots[1].getBoundingClientRect().left-slots[0].getBoundingClientRect().left;
  move(pan);
@@ -186,7 +199,7 @@ setInterval(()=>{
 filter('All');playback(auto);
 
 function draw(c,i,t,w,h,turn){
- c.save();c.translate(w/2,h/2);const scale=min(w/585,h/375);c.scale(scale,scale);
+ c.save();c.translate(w/2,h/2);const scale=min(w/602,h/390);c.scale(scale,scale);
  oval(c,0,139,117+8*sin(t*1.8),10,'#25203724');
  c.translate(0,11*sin(t*1.8+i));
  for(const [x,y,r] of [[-192,-86,18],[177,80,13],[-169,91,9],[209,-76,8]])sparkle(c,x,y,r*(1+.13*sin(t*2+x)),white);

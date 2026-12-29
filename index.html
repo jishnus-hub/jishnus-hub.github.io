@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf9f5">
 <title>Jishnu S — Digital Twin & Simulation Engineer</title>
-<meta name="description" content="Explore Jishnu S’s aviation simulations, Unity XR experiences, and AI tools. Build a robot, fly through rings or stack a tower of cats. Based in Kochi, India.">
+<meta name="description" content="Explore Jishnu S’s aviation simulations, Unity XR experiences, and AI tools. Build a robot, run a warehouse simulation, fly through rings or stack cats. Based in Kochi, India.">
 <meta property="og:title" content="Jishnu S — Digital Twin & Simulation Engineer">
 <meta property="og:description" content="A playable portfolio of simulation, XR and AI projects from Kochi, India.">
 <meta property="og:type" content="website">
@@ -18,15 +18,19 @@ try {
  r.dataset.motion=localStorage.portfolioMotion || (matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'on');
 } catch {}
 </script>
-<link rel="stylesheet" href="style.css?v=1398f824f6">
+<link rel="stylesheet" href="style.css?v=d9c461e7d4">
+<link rel="stylesheet" href="warehouse.css?v=40fb9e1d75">
 <script defer src="studio.js?v=96f71e6fce"></script>
 <script defer src="builder.js?v=038004e3a5"></script>
 <script defer src="robot.js?v=88055b746d"></script>
 <script defer src="picker.js?v=935994c56e"></script>
-<script defer src="work.js?v=4e89742d0a"></script>
+<script defer src="work.js?v=9e5d1b11d5"></script>
 <script defer src="play.js?v=51831186a2"></script>
 <script defer src="tower.js?v=e0ec665f9e"></script>
-<script defer src="interactions.js?v=19f664da64"></script>
+<script defer src="warehouse-engine.js?v=8e627499de"></script>
+<script defer src="warehouse-view.js?v=79ddea5a5b"></script>
+<script defer src="warehouse.js?v=7d8b1d4ca4"></script>
+<script defer src="interactions.js?v=6991f784d6"></script>
 
 </head>
 <body id="top">
@@ -118,6 +122,7 @@ try {
 <h2>Playground<span>.</span></h2>
 <div class="switch" role="group" aria-label="Choose a playground">
 <button aria-controls="builder" aria-pressed="true">Robot builder</button>
+<button aria-controls="warehouse" aria-pressed="false">Warehouse</button>
 <button aria-controls="runner" aria-pressed="false">Skill Runner</button>
 <button aria-controls="cats" aria-pressed="false">Cat Tower</button>
 </div>
@@ -136,6 +141,44 @@ try {
    <p id="builderStatus" role="status"></p>
   </div>
  </div>
+</div>
+<div class="console" id="warehouse" hidden>
+ <div class="wh-top">
+  <div><h3>Warehouse simulator</h3><p>Get parcels from inbound to dispatch in 60 seconds.</p></div>
+  <div class="wh-transport"><strong id="wh-clock">1:00</strong><button id="wh-run" class="btn dark">Start shift</button><button id="wh-reset">Reset</button></div>
+ </div>
+ <div class="wh-core">
+  <div class="wh-scene">
+   <div class="wh-viewport">
+    <div class="wh-key"><span>Inbound</span><span>Dispatch</span><span>Charging</span></div>
+    <canvas id="wh-world" width="840" height="480" tabindex="0" aria-label="Warehouse floor. Drag to rotate. In block mode click a tile or use the arrows and Enter."></canvas>
+    <div class="wh-camera"><button id="wh-minus" aria-label="Zoom out">−</button><button id="wh-home">Fit</button><button id="wh-plus" aria-label="Zoom in">+</button></div>
+    <span class="wh-drag">Drag to rotate</span>
+   </div>
+   <div id="wh-stats">
+    <div><strong id="wh-done">0</strong>Delivered</div><div><strong id="wh-pending">3</strong>Pending</div>
+    <div><strong id="wh-avg">—</strong>Avg. time</div><div><strong id="wh-eff">0%</strong>Fulfilled</div>
+   </div>
+  </div>
+  <div class="wh-config">
+   <label class="wh-select">Challenge<select id="wh-goal"><option value="free">Open shift</option><option value="bulk">50 deliveries</option><option value="quality">90% fulfilled</option><option value="rush">Double demand</option><option value="outage">Two robots offline</option><option value="eco">Low energy</option></select></label>
+   <label class="wh-select">Floor plan<select id="wh-layout"><option value="racks">Cross aisles</option><option value="lanes">Long aisles</option><option value="islands">Islands</option></select></label>
+   <div class="wh-routing" role="group" aria-label="Dispatch mode">
+    <button data-mode="manual">Manual</button><button data-mode="auto">Auto</button><button data-mode="smart" aria-pressed="true">Smart</button>
+   </div>
+   <p id="wh-rule"></p>
+   <div id="wh-inputs"></div>
+  </div>
+ </div>
+ <div class="wh-tools">
+  <button id="wh-block" aria-pressed="false">Block aisle</button><button id="wh-urgent">+ Priority parcel</button>
+  <button id="wh-assign" hidden>Assign next</button><button id="wh-off"></button>
+  <span id="wh-online"></span>
+ </div>
+ <p id="wh-msg" role="status"></p>
+ <div id="wh-fleet" role="group" aria-label="Select a robot"></div>
+ <div class="wh-metrics"><span id="wh-energy"></span><span id="wh-wait"></span><span id="wh-aim"></span></div>
+ <div id="wh-results" hidden><h4>Shift comparison</h4><div></div></div>
 </div>
 <div class="console" id="runner" hidden>
 <div id="flight"><canvas tabindex="0" id="sky" width="1200" height="550" aria-label="Skill Runner. Steer with the mouse, touch or arrow keys. Click, tap Fire or press Space to launch a missile."></canvas>
