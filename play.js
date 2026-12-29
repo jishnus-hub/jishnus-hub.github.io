@@ -4,7 +4,7 @@ const sky=$('#sky'),hint=$('#hint'),splash=$('.splash'),start=$('#start'),pause=
 const skills=['Unity','Python','OpenXR','GenAI','OpenUSD','ROS 2','Isaac Sim','Omniverse'];
 const facts=['Unity and C# power my XR projects.','Python connects AI services to interactive 3D scenes.','OpenXR brings gaze and gesture input to VR.','My Unity editor tool turns prompts into game prototypes.','OpenUSD composes layers of a digital twin.','ROS 2 connects robots and simulations.','Isaac Sim models robots and sensors.','Omniverse brings digital twin scenes together.'];
 const runner=$('#runner'),pad=$('#flightPad'),stick=$('#stick'),trigger=$('#padFire');
-const handheld=matchMedia('(max-width:760px), (any-pointer:coarse), (hover:none)');
+const handheld=matchMedia('(max-width:1024px), (any-pointer:coarse), (hover:none), (orientation:landscape) and (max-height:540px)');
 const instructions=()=>handheld.matches?'Use the joystick to steer. Hold Fire to shoot balloons and barriers.':'Steer with WASD, arrows or the mouse. Click or press Space to fire.';
 const duelTip='Dodge the red missile path. Hit the rival plane six times to win.';
 const keys={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
@@ -152,6 +152,13 @@ function show(mode,title,desc,button){
  state=mode;runner.classList.remove('flying');clearInput();hud();updatePad();theme.pause();if(mode==='paused')fx.stop();
  splash.hidden=false;pause.hidden=fire.hidden=true;
  $('.splash h3').textContent=title;$('.splash p').textContent=desc;start.textContent=button;
+ if(mode==='won'||mode==='lost'){
+  hint.textContent=instructions();
+  const message=mode==='won'?'All 8 rings collected. You defeated the rival plane!':
+   boss?'You collected all 8 rings. Take on the rival again with three fresh lives.':
+   score+' of 8 rings collected. '+(barrier?'Aim at the moving bullseye to break the barrier.':'Dodge the balloons and aim for the centre of each ring.');
+  gameResult(runner,mode,mode==='won'?'You win!':'You lost!',message,start);
+ }
 }
 function begin(resume=false,retryBoss=false){
  clearInput();
@@ -190,7 +197,10 @@ function clearInput(){
 }
 function updatePad(){
  runner.classList.toggle('with-pad',handheld.matches);
- pad.hidden=!handheld.matches||state!=='playing';
+ pad.hidden=!handheld.matches;
+ trigger.disabled=state!=='playing';
+ stick.setAttribute('aria-disabled',state!=='playing');
+ fire.hidden=handheld.matches||state!=='playing';
  if(state==='intro'||state==='paused'&&!boss&&!barrier)hint.textContent=instructions();
 }
 handheld.addEventListener('change',()=>{clearInput();updatePad();if(state==='playing')hint.textContent=boss?duelTip:barrier?aim:instructions()});

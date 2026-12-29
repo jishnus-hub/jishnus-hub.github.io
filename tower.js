@@ -43,6 +43,10 @@
  function show(next,label,desc,action){
   mode=next;cover.hidden=false;pause.hidden=true;
   title.textContent=label;$('.catIntro p').textContent=desc;start.textContent=action;
+  if(next==='over'){
+   const score=count+' '+(count===1?'cat':'cats')+' stacked';
+   gameResult(panel,'cat','Oh no!',score+' · Best '+best+'. Try landing closer to the centre.',start,fur[body.colour]);
+  }
  }
  function begin(resume=false){
   if(!resume){

@@ -248,3 +248,34 @@ function gameAudio(key,clips){
  addEventListener('mutechange',()=>{if(siteMuted)stop();update()});
  return {load,stop,bind,play};
 }
+
+// One result dialog for the two arcade games. Each game owns its retry action.
+const gameResult=(()=>{
+ const modal=$('#gameResult'),replay=$('#resultReplay');
+ let owner=null;
+ const close=()=>modal.close();
+ $('#resultClose').onclick=close;
+ modal.addEventListener('click',event=>{
+  if(event.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();
+ });
+ modal.addEventListener('keydown',event=>{
+  if(event.repeat&&(event.code==='Space'||event.key==='Enter'))event.preventDefault();
+ });
+ for(const panel of [$('#runner'),$('#cats')]){
+  panel.addEventListener('deactivate',()=>{if(modal.open&&panel===owner)close()});
+ }
+ return (panel,result,title,message,action,fur)=>{
+  if(panel.hidden)return;
+  owner=panel;
+  modal.dataset.result=result;
+  if(fur)for(const [i,key] of ['--coat','--stripe','--cream'].entries())modal.style.setProperty(key,fur[i]);
+  $('#resultTitle').textContent=title;
+  $('#resultMessage').textContent=message;
+  replay.textContent=action.textContent;
+  replay.onclick=()=>{close();action.click()};
+  modal.showModal();
+  modal.scrollTop=0;
+ };
+})();
