@@ -18,19 +18,19 @@ try {
  r.dataset.motion=localStorage.portfolioMotion || (matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'on');
 } catch {}
 </script>
-<link rel="stylesheet" href="style.css?v=d9c461e7d4">
-<link rel="stylesheet" href="warehouse.css?v=40fb9e1d75">
+<link rel="stylesheet" href="style.css?v=bef31b9f3a">
+<link rel="stylesheet" href="warehouse.css?v=ea374be4c6">
 <script defer src="studio.js?v=96f71e6fce"></script>
 <script defer src="builder.js?v=038004e3a5"></script>
 <script defer src="robot.js?v=88055b746d"></script>
 <script defer src="picker.js?v=935994c56e"></script>
-<script defer src="work.js?v=9e5d1b11d5"></script>
-<script defer src="play.js?v=51831186a2"></script>
-<script defer src="tower.js?v=e0ec665f9e"></script>
+<script defer src="work.js?v=bb45434eab"></script>
+<script defer src="play.js?v=1c3f2df156"></script>
+<script defer src="tower.js?v=87b21999ad"></script>
 <script defer src="warehouse-engine.js?v=8e627499de"></script>
 <script defer src="warehouse-view.js?v=79ddea5a5b"></script>
-<script defer src="warehouse.js?v=7d8b1d4ca4"></script>
-<script defer src="interactions.js?v=6991f784d6"></script>
+<script defer src="warehouse.js?v=79c8f81fe7"></script>
+<script defer src="interactions.js?v=31d90365a2"></script>
 
 </head>
 <body id="top">
@@ -98,8 +98,26 @@ try {
 </div></div></div></section>
 <section class="wrap part" id="experience">
 <div class="eyebrow">Background</div><h2>Experience<span>.</span></h2>
-<div class="row"><small>Jul 2023 – Present</small><div><h3>Digital Twin &amp; Simulation Engineer</h3><strong>Tata Consultancy Services · Kochi</strong><p>I develop aviation and travel prototypes with Unity and C#, connect voice assistants to XR interfaces and build training simulations. My work includes AeroVerse XR and AeroMetrics XR.</p><p>TCS Hackathon winner · January 2024</p></div></div>
-<div class="row"><small>Education</small><div><h3>MCA in AI &amp; Analytics</h3><p>Amrita Vishwa Vidyapeetham · 2025–2027, in progress</p><h3>Bachelor of Computer Applications</h3><p>Nirmala Arts and Science College, Ernakulam · 2023</p></div></div>
+<div class="row"><small class="peek"><button class="peek-label" aria-expanded="false" aria-controls="mentoring" aria-label="Jul 2023 – Present, show training highlight">Jul 2023 – Present<span aria-hidden="true">+</span></button>
+ <span class="peek-card" id="mentoring" aria-hidden="true"><svg viewBox="0 0 120 108" aria-hidden="true">
+<g stroke="#252136" stroke-width="3.4" stroke-linejoin="round">
+ <path d="M40 34v-9Q40 17 49 17h22q9 0 9 8v9h-9v-6q0-3-4-3H53q-4 0-4 3v6Z" fill="var(--shade)"/>
+ <rect x="11" y="32" width="98" height="66" rx="12" fill="var(--shade)"/>
+ <path d="M11 44q0-12 12-12h74q12 0 12 12v12L65 68H55L11 56Z" fill="var(--accent)"/>
+ <rect x="50" y="55" width="20" height="20" rx="5" fill="var(--tint)"/>
+ <path d="M57 65h6" stroke-linecap="round"/>
+ <path d="m98 6 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#ffcd6a"/>
+</g></svg><span><b>500+ engineers</b>Mentored in Unity and XR</span></span></small><div><h3>Digital Twin &amp; Simulation Engineer</h3><strong>Tata Consultancy Services · Kochi</strong><p>I develop aviation and travel prototypes with Unity and C#, connect voice assistants to XR interfaces and build training simulations. My work includes AeroVerse XR and AeroMetrics XR.</p><p>TCS Hackathon winner · January 2024</p></div></div>
+<div class="row"><small class="peek"><button class="peek-label" aria-expanded="false" aria-controls="study" aria-label="Education, show education highlight">Education<span aria-hidden="true">+</span></button>
+ <span class="peek-card" id="study" aria-hidden="true"><svg viewBox="0 0 120 108" aria-hidden="true">
+<g stroke="#252136" stroke-width="3.4" stroke-linejoin="round">
+ <path d="M26 48v27q31 27 65 0V48" fill="var(--shade)"/>
+ <path d="m4 40 55-24 56 24-56 24Z" fill="var(--accent)"/>
+ <path d="m58 40 41 11v25" stroke-linecap="round" fill="none"/>
+ <circle cx="59" cy="40" r="5" fill="var(--tint)"/>
+ <path d="M99 72q-6 0-6 7l-3 14h18l-3-14q0-7-6-7Z" fill="#ffcd6a"/>
+ <path d="m19 9 2 8 9 3-9 2-2 9-3-9-9-2 9-3Z" fill="#ffcd6a"/>
+</g></svg><span><b>BCA → MCA</b>Now studying AI &amp; Analytics</span></span></small><div><h3>MCA in AI &amp; Analytics</h3><p>Amrita Vishwa Vidyapeetham · 2025–2027, in progress</p><h3>Bachelor of Computer Applications</h3><p>Nirmala Arts and Science College, Ernakulam · 2023</p></div></div>
 <div class="row" id="certifications"><small>Certifications
 <svg class="award" aria-hidden="true" viewBox="0 0 160 160">
  <g class="awardBody" stroke="#242034" stroke-width="3" stroke-linejoin="round">
@@ -144,7 +162,7 @@ try {
 </div>
 <div class="console" id="warehouse" hidden>
  <div class="wh-top">
-  <div><h3>Warehouse simulator</h3><p>Get parcels from inbound to dispatch in 60 seconds.</p></div>
+  <div><div class="wh-heading"><h3>Warehouse simulator</h3><button id="wh-help" aria-haspopup="dialog" aria-controls="wh-guide">How to play</button></div><p>Get parcels from inbound to dispatch in 60 seconds.</p></div>
   <div class="wh-transport"><strong id="wh-clock">1:00</strong><button id="wh-run" class="btn dark">Start shift</button><button id="wh-reset">Reset</button></div>
  </div>
  <div class="wh-core">
@@ -181,11 +199,18 @@ try {
  <div id="wh-results" hidden><h4>Shift comparison</h4><div></div></div>
 </div>
 <div class="console" id="runner" hidden>
-<div id="flight"><canvas tabindex="0" id="sky" width="1200" height="550" aria-label="Skill Runner. Steer with the mouse, touch or arrow keys. Click, tap Fire or press Space to launch a missile."></canvas>
-<div class="hud"><b id="score">0 / 8</b><b id="lives">3 lives</b></div>
-<div class="splash"><h3>Skill Runner</h3><p>Collect eight rings. Dodge balloons and fire missiles to break through barriers.</p><button class="btn dark" id="start">Start flight</button></div>
+<div id="flight"><canvas tabindex="0" id="sky" width="1200" height="550" aria-label="Skill Runner. Steer with WASD, arrows, the mouse or the on-screen joystick. Click, press Space or use Fire to shoot."></canvas>
+<div class="hud"><b id="score">0 / 8</b><div id="bossStatus" hidden><span>Final boss</span><progress id="bossHP" max="6" value="6" aria-label="Enemy armour"></progress></div><b id="lives">3 lives</b></div>
+<div class="splash"><h3>Skill Runner</h3><p>Fly through eight rings, blast the barriers and defeat the rival plane.</p><button class="btn dark" id="start">Start flight</button></div>
 </div>
-<div class="controls"><p aria-live="polite" id="hint">Steer with the mouse, touch or arrows. Click, tap Fire or press Space to shoot.</p><button class="btn" id="fire" hidden aria-label="Fire missile" aria-keyshortcuts="Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 3 21 3Q21 10 14 15L9 10ZM9 10H5L2 14L8 13M14 15V19L10 22L11 16M4 20L8 16"/><circle cx="16" cy="8" r="1.3"/></svg>Fire</button><button class="btn" id="music" aria-pressed="true">Music on</button><button class="btn" id="sound" aria-pressed="true">SFX on</button><button class="btn" id="pause" hidden>Pause</button><button class="btn" id="reset">Restart</button></div>
+<div id="flightPad" hidden>
+ <div id="stick" role="group" aria-label="Drag the joystick to steer">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="m44 15 6-6 6 6m29 29 6 6-6 6M56 85l-6 6-6-6M15 56l-6-6 6-6"/></svg><span></span>
+ </div>
+ <div class="pad-tip">Steer with the stick.<br>Hold Fire to shoot.</div>
+ <button id="padFire" aria-label="Fire missiles" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 3 21 3Q21 10 14 15L9 10ZM9 10H5L2 14L8 13M14 15V19L10 22L11 16M4 20L8 16"/><circle cx="16" cy="8" r="1.3"/></svg>Fire</button>
+</div>
+<div class="controls"><p aria-live="polite" id="hint">Move with WASD, arrows or the mouse. Click or press Space to fire.</p><button class="btn" id="fire" hidden aria-label="Fire missile" aria-keyshortcuts="Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10Q14 3 21 3Q21 10 14 15L9 10ZM9 10H5L2 14L8 13M14 15V19L10 22L11 16M4 20L8 16"/><circle cx="16" cy="8" r="1.3"/></svg>Fire</button><button class="btn" id="music" aria-pressed="true">Music on</button><button class="btn" id="sound" aria-pressed="true">SFX on</button><button class="btn" id="pause" hidden>Pause</button><button class="btn" id="reset">Restart</button></div>
 </div>
 <div class="console" id="cats" hidden>
  <div class="skyline">
@@ -198,7 +223,7 @@ try {
   </div>
  </div>
  <div class="controls">
-  <p id="stackHint" aria-live="polite">Click, tap or press Space to drop a cat.</p>
+  <p id="stackHint" aria-live="polite">Click, tap or press Space to drop. Aim for the centre to keep your tower balanced.</p>
   <button class="btn" id="catSound" aria-pressed="true">Sound on</button>
   <button class="btn" id="catPause" hidden>Pause</button>
   <button class="btn" id="catReset">Restart</button>
@@ -213,4 +238,45 @@ try {
 <div class="end"><span>© 2026 Jishnu S</span><a href="https://github.com/jishnus-hub">GitHub ↗</a><a href="https://www.linkedin.com/in/jishnu-s-0b688a201">LinkedIn ↗</a><a href="#top">Back to top ↑</a></div>
 </div></footer>
 <dialog aria-labelledby="title"><button class="close" aria-label="Close project">×</button><div id="detail"></div></dialog>
+<dialog id="wh-guide" aria-labelledby="wh-heading" aria-describedby="wh-intro">
+ <button class="close" type="button" aria-label="Close warehouse guide" autofocus>×</button>
+ <div class="wh-illustration">
+  <svg viewBox="0 0 340 108" width="340" height="108" aria-hidden="true">
+   <g fill="none" stroke="#272139" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 77H300" stroke-dasharray="6 9" stroke-opacity=".48"/>
+    <path d="m97 69 9 8-9 8m136-16 9 8-9 8"/>
+    <g transform="translate(17 30)">
+     <path d="M0 12 28 0l28 12v34L28 58 0 46Z" fill="#ffc477"/>
+     <path d="m0 12 28 12 28-12L28 0Z" fill="#ffdc9a"/>
+     <path d="M28 24v34l28-12V12Z" fill="#dd854c"/>
+     <path d="M15 6 43 18v13" stroke="#fff2d0" stroke-width="6"/>
+    </g>
+    <g class="wh-bot">
+     <rect x="140" y="75" width="21" height="20" rx="7" fill="#38304c"/>
+     <rect x="179" y="75" width="21" height="20" rx="7" fill="#38304c"/>
+     <rect x="132" y="52" width="76" height="32" rx="12" fill="var(--accent)"/>
+     <path d="M170 19V32"/><circle cx="170" cy="15" r="6" fill="var(--accent)"/>
+     <rect x="128" y="27" width="84" height="46" rx="19" fill="#fffef7"/>
+     <rect x="137" y="34" width="66" height="31" rx="13" fill="#272139"/>
+     <path d="M159 46v6m22-6v6" stroke="#fffef7" stroke-width="6"/>
+    </g>
+    <g transform="translate(266 32)">
+     <path d="M0 13 26 0l27 13v41H0Z" fill="#65ddb1"/>
+     <path d="M10 54V23h33v31Z" fill="#fffef7"/>
+     <path d="m18 39 6 6 11-13"/>
+    </g>
+   </g>
+  </svg>
+ </div>
+ <div class="wh-guide-copy">
+  <h3 id="wh-heading">Run a warehouse shift</h3>
+  <p id="wh-intro">Manage a robot fleet for 60 seconds. Deliver as many parcels as possible from orange inbound docks to green dispatch docks.</p>
+  <ol>
+   <li><b>Set up the floor.</b> Pick a layout and fleet size. Robots recharge at blue pads.</li>
+   <li><b>Start the shift.</b> Smart assigns parcels for you. In Manual, select a robot and tap Assign next.</li>
+   <li><b>Test a change.</b> Block an aisle or add a priority parcel. Compare delivery times across shifts.</li>
+  </ol>
+  <button id="wh-got-it" class="btn dark">Got it</button>
+ </div>
+</dialog>
 </body></html>

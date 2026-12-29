@@ -193,6 +193,26 @@
   if(before!==sim.done)audio.play('plop');
   if(before!==sim.done||Math.floor(sim.time*5)!==Math.floor((sim.time-dt)*5))stats();
  }
+ // Stop the clock while the instructions cover the warehouse.
+ const guide=el('guide');
+ let introduced=false;
+ function explain(){
+  if(panel.hidden||guide.open)return;
+  introduced=true;
+  pause();
+  guide.showModal();guide.scrollTop=0;
+ }
+ panel.addEventListener('activate',()=>{
+  if(!introduced)requestAnimationFrame(explain);
+ });
+ panel.addEventListener('deactivate',()=>{if(guide.open)guide.close()});
+ el('help').onclick=explain;
+ el('got-it').onclick=guide.querySelector('button.close').onclick=()=>guide.close();
+ guide.addEventListener('click',e=>{
+  if(e.target!==guide)return;
+  const r=guide.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close();
+ });
  reset(defaults);
  // Keep the shift clock independent of canvas FPS and mobile scrolling.
  function advance(now){

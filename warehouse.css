@@ -94,3 +94,34 @@
  #wh-stats{font-size:10px}
  #wh-inputs label{grid-template-columns:83px 1fr 61px}
 }
+
+.wh-heading{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.wh-heading h3{margin-bottom:0}
+#warehouse #wh-help{font-size:12px;min-height:34px;padding:8px 13px;background:var(--wash)}
+#wh-guide{width:min(92vw,504px);max-height:90svh;overflow-y:auto;overscroll-behavior:contain}
+#wh-guide[open]{animation:guideIn .32s var(--ease) both}
+@keyframes guideIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+#wh-guide .close{top:12px;right:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.wh-illustration{background:var(--wash);padding:11px 34px 0}
+.wh-illustration svg{width:84%;height:auto;max-width:340px;margin:0 auto;display:block}
+.wh-guide-copy{padding:clamp(20px,4vw,32px);font-size:15px;line-height:1.5}
+#wh-guide h3{margin:0 0 12px;font-size:clamp(23px,4vw,32px)}
+.wh-guide-copy ol{display:grid;gap:13px;margin:18px 0 24px;padding:0;list-style:none;counter-reset:steps}
+.wh-guide-copy li{counter-increment:steps;position:relative;padding-left:40px}
+.wh-guide-copy li:before{content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:0;border-radius:50%;width:29px;height:29px;background:var(--accent);color:#17161b;font-size:13px;font-weight:800}
+#wh-got-it{min-height:46px;width:100%}
+@keyframes whDrive{0%{transform:translateX(-25px)}70%{transform:translateX(4px)}100%{transform:translateX(0)}}
+#wh-guide[open] .wh-bot{animation:whDrive .75s var(--ease) .18s both}
+@media(max-width:490px),(max-height:650px){
+ .wh-guide-copy{font-size:14px;padding:18px;line-height:1.42}
+ .wh-guide-copy ol{margin:12px 0 17px;gap:9px}
+ #wh-guide .close{width:34px;height:34px;line-height:1}
+ .wh-illustration svg{max-width:230px}
+}
+@media(max-width:365px),(max-height:550px){
+ .wh-guide-copy{font-size:13px;padding:16px}
+ #wh-guide h3{font-size:21px;line-height:1.16}
+ .wh-illustration svg{max-width:178px}
+ .wh-guide-copy li{padding-left:31px}
+ .wh-guide-copy li:before{width:23px;height:23px}
+}

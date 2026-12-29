@@ -20,7 +20,7 @@ const projects=[
  'A training exercise asks a pilot to fly across a simulated landscape, scan the area and identify poachers.',
  'I built the Unity side of the simulator. Physical controller values drive the aircraft, and an onboard camera, flight display and detection score give the pilot feedback.']
 ];
-const dialog=$('dialog');
+const dialog=$('#detail').closest('dialog');
 let current=0;
 function cover(p){
  return '<div class="cover" style="--bg:'+p[3]+'"><canvas width="620" height="400" aria-hidden="true"></canvas></div>';
@@ -39,11 +39,11 @@ function openProject(i){
  copy.querySelectorAll('p').forEach((el,k)=>el.textContent=p[5+k]);
  if(!dialog.open)dialog.showModal();
  copy.scrollTop=0;
- $('.close').focus({preventScroll:true});
+ dialog.querySelector('.close').focus({preventScroll:true});
 }
 copy.querySelector('button').onclick=()=>openProject(pool[wrap(pool.indexOf(current)+1)]);
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
-$('.close').onclick=()=>dialog.close();
+dialog.querySelector('.close').onclick=()=>dialog.close();
 const track=$('#track'),rail=$('#projects'),dots=$('#dots');
 let pool=projects.map((p,i)=>i),cursor=0,step=0,drag=null,offset=0,busy=false;
 let suspended=false,until=0,blocked=false,auto= !reduced.matches,flip=0;

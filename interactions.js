@@ -10,24 +10,27 @@
    button.setAttribute('aria-pressed',active);
   }
   checkView();
+  document.getElementById(id).dispatchEvent(new Event('activate'));
  }
- function openWarehouse(){
-  if(location.hash!=='#warehouse')return;
-  select('warehouse');
+ const deepLinks=['warehouse','runner','cats'];
+ function openPlayground(){
+  const id=location.hash.slice(1);
+  if(!deepLinks.includes(id))return;
+  select(id);
   requestAnimationFrame(()=>$('.switch').scrollIntoView({behavior:'instant',block:'start'}));
  }
- openWarehouse();
- addEventListener('hashchange',openWarehouse);
+ openPlayground();
+ addEventListener('hashchange',openPlayground);
  choices.forEach(button=>button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return;
   const id=button.getAttribute('aria-controls');
   select(id);
-  if(id==='warehouse'||location.hash==='#warehouse')history.replaceState(null,'',id==='warehouse'?'#warehouse':'#play');
+  history.replaceState(null,'',deepLinks.includes(id)?'#'+id:'#play');
   $('.switch').scrollIntoView({block:'start'});
  });
  $('#customise').onclick=e=>{
   e.preventDefault();select('builder');
-  if(location.hash==='#warehouse')history.replaceState(null,'','#play');
+  if(deepLinks.includes(location.hash.slice(1)))history.replaceState(null,'','#play');
   $('.switch').scrollIntoView({block:'start'});
   choices[0].focus({preventScroll:true});
  };
@@ -38,6 +41,27 @@
   title.append(face);
  }
  // Delegate pointer events so project dialogs and changing game titles also tilt.
+ const cards=all('.peek-label');
+ function setPeek(button,show){
+  const row=button.closest('.row');
+  row.classList.toggle('peek-open',show);
+  button.setAttribute('aria-expanded',show);
+  document.getElementById(button.getAttribute('aria-controls')).setAttribute('aria-hidden',!show);
+ }
+ for(const button of cards){
+  const row=button.closest('.row');
+  let pinned=false;
+  row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setPeek(button,true)});
+  row.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)setPeek(button,false)});
+  button.addEventListener('click',()=>{
+   pinned=!pinned;
+   setPeek(button,pinned);
+  });
+  const dismiss=()=>{pinned=false;setPeek(button,false)};
+  button.addEventListener('blur',dismiss);
+  document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))dismiss()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+ }
  const headings='h1,h2,h3,summary,.eyebrow,#experience .row>small';
  let active=[],frame=0,x=0,y=0;
  function setTargets(next){
