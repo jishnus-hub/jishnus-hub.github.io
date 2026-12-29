@@ -21,28 +21,91 @@
   $('.switch').scrollIntoView({block:'start'});
   choices[0].focus({preventScroll:true});
  };
- // The hover state exists only while a real pointer is over the surface.
- for(const el of all('#experience h2,#experience .row')){
-  let frame=0,x,y;
-  const clear=()=>{
-   cancelAnimationFrame(frame);frame=0;el.classList.remove('over');
-   for(const name of ['--rx','--ry','--px','--py'])el.style.removeProperty(name);
-  };
-  el.onpointermove=el.onpointerenter=e=>{
-   if(e.pointerType==='touch')return;
-   x=e.clientX;y=e.clientY;
-   if(frame)return;
-   frame=requestAnimationFrame(()=>{
-    frame=0;
-    const r=el.getBoundingClientRect();
-    const u=clamp((x-r.left)/r.width,0,1),v=clamp((y-r.top)/r.height,0,1);
-    el.style.setProperty('--rx',((.5-v)*14)+'deg');
-    el.style.setProperty('--ry',((u-.5)*14)+'deg');
-    el.style.setProperty('--px',u*100+'%');el.style.setProperty('--py',v*100+'%');
-    el.classList.add('over');
-   });
-  };
-  el.onpointerleave=el.onpointercancel=clear;
-  addEventListener('blur',clear);
+ // Keep scroll reveals on the heading and move its lettering independently.
+ for(const title of all('h1,h2')){
+  const face=document.createElement('span');
+  face.className='depthTitle';face.append(...title.childNodes);
+  title.append(face);
  }
+ // Delegate pointer events so project dialogs and changing game titles also tilt.
+ const headings='h1,h2,h3,summary,.eyebrow,#experience .row>small';
+ let active=[],frame=0,x=0,y=0;
+ function setTargets(next){
+  for(const el of active)if(!next.includes(el)){
+   el.classList.remove('over');
+   for(const key of ['--rx','--ry','--px','--py'])el.style.removeProperty(key);
+  }
+  active=next;
+ }
+ function updateTilt(){
+  frame=0;
+  for(const el of active){
+   const r=el.getBoundingClientRect();
+   const u=clamp((x-r.left)/r.width,0,1),v=clamp((y-r.top)/r.height,0,1);
+   el.style.setProperty('--rx',((.5-v)*14)+'deg');
+   el.style.setProperty('--ry',((u-.5)*14)+'deg');
+   el.style.setProperty('--px',u*100+'%');el.style.setProperty('--py',v*100+'%');
+   el.classList.add('over');
+  }
+ }
+ function point(e){
+  if(e.pointerType==='touch')return;
+  const title=e.target.closest(headings),row=e.target.closest('#experience .row');
+  if(!title&&!row&&!active.length)return;
+  setTargets([title,row].filter(Boolean));
+  x=e.clientX;y=e.clientY;
+  if(active.length&&!frame)frame=requestAnimationFrame(updateTilt);
+ }
+ document.addEventListener('pointerover',point,{passive:true});
+ document.addEventListener('pointermove',point,{passive:true});
+ document.addEventListener('pointerout',e=>{
+  if(active.length)setTargets(active.filter(el=>el.contains(e.relatedTarget)));
+ });
+ addEventListener('blur',()=>setTargets([]));
+
+ // Native cursors keep the hotspot under the mouse even on a busy frame.
+ const fine=matchMedia('(any-hover: hover) and (any-pointer: fine)');
+ function pointers(){
+  if(!fine.matches)return;
+  const [paint,,tint]=RobotLab.colours;
+  function cursor(name,d,features){
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="34" viewBox="0 0 32 34">'+
+    '<g stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'" stroke="white" stroke-width="5"/>'+
+    '<path d="'+d+'" stroke="#191823" fill="'+paint+'" stroke-width="2.3"/>'+features+'</g></svg>';
+   root.style.setProperty(name,'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  }
+  cursor('--arrow-cursor','M3 3 28 17Q30 19 27 20L17 21 11 30Q9 32 8 29Z',
+   '<path d="m10 13 1 3m4-2 1 3" stroke="#191823" stroke-width="2.4"/>');
+  cursor('--hand-cursor','M10 16V6a3 3 0 0 1 6 0v6q4-2 6 1 4-.5 5 3 3 1 2 6l-3 8H11L3 19q-1-5 4-5Z',
+   '<rect x="12" y="18" width="13" height="8" rx="3.6" fill="#191823"/><path d="M16 21v2m5-2v2" stroke="'+tint+'" stroke-width="1.9"/>');
+ }
+ pointers();fine.addEventListener?.('change',pointers);
+
+ // Two transparent wave fronts. Their diameter is based on the farthest
+ // viewport corner, with no page snapshots, layout changes or input delay.
+ let wave;
+ function ripple(source){
+  wave?.remove();
+  if(reduced.matches)return;
+  const rect=source?.getBoundingClientRect();
+  const visible=rect&&rect.width&&rect.bottom>=0&&rect.top<innerHeight;
+  const px=visible?rect.left+rect.width*.5:innerWidth*.5;
+  const py=visible?rect.top+rect.height*.52:innerHeight*.46;
+  const radius=Math.hypot(max(px,innerWidth-px),max(py,innerHeight-py));
+  const ring=document.createElement('div');
+  wave=ring;ring.className='refreshWave';ring.setAttribute('aria-hidden','true');
+  ring.style.left=px+'px';ring.style.top=py+'px';
+  ring.style.setProperty('--spread',String(radius/165));
+  ring.addEventListener('animationend',event=>{if(event.pseudoElement==='::after')ring.remove()});
+  document.body.append(ring);
+  setTimeout(()=>ring.remove(),1600);
+ }
+ addEventListener('motionchange',()=>wave?.remove());
+ addEventListener('palettechange',()=>{
+  pointers();
+  ripple($('#model'));
+ });
+ $('#theme').addEventListener('click',()=>ripple($('#theme')));
+ $('#useBot').addEventListener('click',()=>ripple($('#bot')));
+ addEventListener('pageshow',()=>requestAnimationFrame(()=>ripple($('#bot'))));
 })();

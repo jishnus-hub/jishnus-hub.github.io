@@ -209,12 +209,14 @@ const RobotLab=(()=>{
   c.restore();
  }
  function trigger(name){
+  if(name)robotVoice(({Wave:'chirp',Jump:'boop',Dance:'wake',Move:'boop'})[name]);
   action=name;since=performance.now()/1000;
   all('.poses button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===action));
  }
  all('.poses button').forEach(b=>b.onclick=()=>trigger(b.textContent));
  model.onpointerdown=e=>{hold=[e.clientX,goal];model.setPointerCapture(e.pointerId)};
  model.onpointermove=e=>{if(hold)goal=clamp(hold[1]+(e.clientX-hold[0])*3/model.clientWidth,-.78,.86)};
+ model.onpointerup=e=>{if(hold&&abs(e.clientX-hold[0])<7)trigger('Wave')};
  model.onlostpointercapture=()=>{hold=null;goal=0};
  animate(model,(c,now,w,h)=>{
   const age=now-since;
@@ -232,11 +234,13 @@ const RobotLab=(()=>{
   const i=parts.Colour;
   const [accent,shade,tint]=palette[i];
   const [hue,deep]=[[257,'#5838bb'],[164,'#086a5f'],[350,'#ad2b4b'],[40,'#894500'],[204,'#155d9f']][i];
+  const old=root.dataset.palette;
   root.dataset.palette=options.Colour[i].toLowerCase();
   for(const [token,value] of Object.entries({accent,shade,tint,hue,deep})){
    root.style.setProperty('--'+token,value);
   }
   updateBarColour();
+  if(old!==root.dataset.palette)dispatchEvent(new Event("palettechange"));
  }
  function update(){
   applyPalette();
@@ -255,12 +259,12 @@ const RobotLab=(()=>{
   $('#presets').appendChild(preset);
   const swatch=document.createElement('button');
   swatch.style.background=palette[i][0];swatch.setAttribute('aria-label',options.Colour[i]);
-  swatch.onclick=()=>{parts.Colour=i;update()};
+  swatch.onclick=()=>{parts.Colour=i;update();robotVoice('boop')};
   $('#swatches').appendChild(swatch);
   const key=keys[i],row=document.createElement('div');
   row.className='choice';
   row.innerHTML='<strong>'+key+'</strong><button aria-label="Previous '+key.toLowerCase()+'">‹</button><output></output><button aria-label="Next '+key.toLowerCase()+'">›</button>';
-  row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{parts[key]=(parts[key]+(j?1:4))%5;update()});
+  row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{parts[key]=(parts[key]+(j?1:4))%5;update();robotVoice('boop')});
   $('#parts').appendChild(row);
  }
  $('#shuffle').onclick=()=>{
@@ -273,7 +277,7 @@ const RobotLab=(()=>{
   $('#builderStatus').textContent='Original homepage robot restored.';
  };
  $('#useBot').onclick=()=>{
-  home={...parts};
+  robotVoice('chirp');home={...parts};
   const saved=remember('homeBot',JSON.stringify(home));
   $('#builderStatus').textContent=saved?'Saved on this device.':'Applied for this visit.';
   $('#top').scrollIntoView({block:'start'});

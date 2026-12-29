@@ -16,12 +16,16 @@ const fx=gameAudio('flightSound',{ring:[.58],bump:[.46],launch:[.48,2],burst:[.6
 let music=true;
 try{music=(localStorage.flightMusic??localStorage.flightSound)!=='off'}catch{}
 function soundtrack(){
- $('#music').setAttribute('aria-pressed',music);
- $('#music').textContent=music?'Music on':'Music off';
- if(music&&state==='playing')theme.play().catch(()=>{});
+ const audible=music&&!siteMuted;
+ $('#music').setAttribute('aria-pressed',audible);
+ $('#music').textContent=audible?'Music on':'Music off';
+ $('#music').disabled=siteMuted;
+ $('#music').title=siteMuted?'Unmute all sounds to use this control':'';
+ if(audible&&state==='playing')theme.play().catch(()=>{});
  else theme.pause();
 }
 soundtrack();
+addEventListener('mutechange',soundtrack);
 $('#music').onclick=()=>{
  music=!music;remember('flightMusic',music?'on':'off');soundtrack();
  if(state==='playing')sky.focus({preventScroll:true});

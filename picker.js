@@ -1,24 +1,28 @@
 'use strict';
 (() => {
  const bot=$('#companion'),button=$('#pickerHint');
- let folded=false,progress=0,lastTap=-Infinity,tx=0,ty=0,gx=0,gy=0;
+ let folded=true,progress=1,lastTap=-Infinity,tx=0,ty=0,gx=0,gy=0;
  const mix=(a,b,u)=>a+(b-a)*u;
  function change(value){
+  if(folded===value)return;
   folded=value;
+  bot.parentElement.dataset.folded=String(folded);
+  bot.setAttribute('aria-expanded',!folded);
+  robotVoice(folded?'boop':'wake');
   bot.setAttribute('aria-label',folded?'Unfold the picker robot':'Fold the picker robot');
-  button.textContent=folded?'Click to unfold':'Double-click to fold into a box';
+  button.querySelector('span').textContent=folded?'Click to wake me!':'Double-click to fold into a box';
   lastTap=-Infinity;
  }
  bot.onclick=e=>{
   if(folded||e.detail===0){change(!folded);return}
-  if(e.timeStamp-lastTap<400)change(true);
+  if(e.timeStamp-lastTap<450||e.detail===2&&Number.isFinite(lastTap))change(true);
   else lastTap=e.timeStamp;
  };
- bot.ondblclick=e=>{e.preventDefault();change(true)};
+ bot.ondblclick=e=>e.preventDefault();
  bot.onkeydown=e=>{
   if(e.key==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)change(!folded)}
  };
- button.onclick=()=>change(!folded);
+ button.onclick=e=>{if(e.detail<2)change(!folded)};
  addEventListener('pointermove',e=>{
   const r=bot.getBoundingClientRect();
   if(r.bottom<0||r.top>innerHeight)return;

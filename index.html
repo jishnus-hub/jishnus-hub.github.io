@@ -35,15 +35,18 @@ try {
 <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.4 7q-.8 4-4 2l-3-3h-7l-3 3q-3.6 2-4-2L3 10q1-5 4-5Z"/><path d="M6 11h4m-2-2v4m7-1h.15M18 10h.15"/></symbol>
 <symbol id="star" viewBox="0 0 50 50"><path fill="currentColor" stroke="none" d="M25 0Q27 23 50 25Q27 27 25 50Q23 27 0 25Q23 23 25 0"/></symbol>
 </svg>
-<aside class="preferences" aria-label="Display options">
+<aside class="preferences" aria-label="Display and sound options">
 <button id="motion" aria-pressed="true" title="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg><span>Motion on</span></button>
 <button id="theme" title="Use dark theme" aria-label="Use dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
+<button id="mute" aria-label="Mute all sounds" title="Mute all sounds" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M16 8q3.6 4 0 8m3-11q6 7 0 14"/><path class="quiet" d="m16 9 6 6m0-6-6 6"/></svg>
+</button>
 </aside>
 <main>
 <section class="hero wrap">
 <div class="intro">
 <div class="status"><i></i>Available for work</div>
-<h1>Jishnu S<span>.</span><svg viewBox="0 0 72 64" aria-hidden="true"><path d="M7 37 15 6M26 44 52 16M38 59 66 51"/></svg></h1>
+<h1>Jishnu S<span class="nameDot">.</span><svg viewBox="0 0 72 64" aria-hidden="true"><path d="M7 37 15 6M26 44 52 16M38 59 66 51"/></svg></h1>
 <h2>Digital Twin &amp;<br>Simulation Engineer</h2>
 <p>I build interactive 3D worlds, XR experiences and AI tools for aviation and beyond.</p>
 <div class="actions"><a href="#work" class="btn dark">View my work <svg class="down"><use href="#arrow"/></svg></a><a href="#play" class="btn"><svg><use href="#pad"/></svg>Playground</a></div>
@@ -79,8 +82,8 @@ try {
 <section id="about" class="night"><div class="wrap part">
 <div class="eyebrow">About</div>
 <div class="aboutGrid">
-<div><h2>Beyond the<br>screen<span>.</span></h2><div class="picker"><canvas id="companion" width="640" height="490" tabindex="0" role="button" aria-label="Fold the picker robot" aria-describedby="pickerHint"></canvas>
-<button id="pickerHint" aria-live="polite">Double-click to fold into a box</button></div></div>
+<div><h2>Beyond the<br>screen<span>.</span></h2><div class="picker" data-folded="true"><canvas id="companion" width="640" height="490" tabindex="0" role="button" aria-label="Unfold the picker robot" aria-expanded="false" aria-describedby="pickerHint"></canvas>
+<button id="pickerHint" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V5a4 4 0 0 1 8 0v1M8.8 13V5.4a1.7 1.7 0 1 1 3.4 0v5l1.3-.5q1.6-.5 2.4.9 2.2-.4 3 1Q21 12 21 15l-1.2 6.1H9.2L4 14.7Q2.3 11 5.8 11.5Z"/></svg><span>Click to wake me!</span></button></div></div>
 <div><p class="big">I’m Jishnu, a simulation engineer based in Kochi, India.</p>
 <p>My work starts with a question. What would it feel like to use this system in the real world? I use Unity, spatial interfaces and AI to explore that question, from a passenger’s seat to a drone controller.</p>
 <p>Teaching is part of my practice too. At TCS, I’ve mentored more than 500 engineers in Unity and XR.</p>
@@ -90,7 +93,7 @@ try {
 <details><summary>AI &amp; development</summary><p>Python, FastAPI, Flask, generative AI, voice assistants, multimodal interfaces</p></details>
 </div></div></div></section>
 <section class="wrap part" id="experience">
-<div class="eyebrow">Background</div><h2><span class="depthTitle">Experience<span>.</span></span></h2>
+<div class="eyebrow">Background</div><h2>Experience<span>.</span></h2>
 <div class="row"><small>Jul 2023 – Present</small><div><h3>Digital Twin &amp; Simulation Engineer</h3><strong>Tata Consultancy Services · Kochi</strong><p>I develop aviation and travel prototypes with Unity and C#, connect voice assistants to XR interfaces and build training simulations. My work includes AeroVerse XR and AeroMetrics XR.</p><p>TCS Hackathon winner · January 2024</p></div></div>
 <div class="row"><small>Education</small><div><h3>MCA in AI &amp; Analytics</h3><p>Amrita Vishwa Vidyapeetham · 2025–2027, in progress</p><h3>Bachelor of Computer Applications</h3><p>Nirmala Arts and Science College, Ernakulam · 2023</p></div></div>
 <div class="row" id="certifications"><small>Certifications

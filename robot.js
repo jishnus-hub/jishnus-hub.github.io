@@ -2,8 +2,12 @@
 (() => {
 const bot=$('#bot');
 let target=0,yaw=0,look=0,pitch=0,grab=null,wave=-10;
+function greet(){
+ wave=performance.now()/1000;robotVoice('chirp');
+}
 bot.onpointerdown=e=>{
- grab={x:e.clientX,angle:target};
+ if(e.button!==0)return;
+ grab={x:e.clientX,y:e.clientY,angle:target};
  bot.setPointerCapture(e.pointerId);
 };
 addEventListener('pointermove',e=>{
@@ -16,10 +20,10 @@ addEventListener('pointermove',e=>{
 });
 bot.onlostpointercapture=bot.onpointercancel=()=>{grab=null;target=0};
 bot.onpointerup=e=>{
- if(grab&&abs(e.clientX-grab.x)<7)wave=performance.now()/1000;
+ if(grab&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<7)greet();
  grab=null;target=0;
 };
-bot.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();wave=performance.now()/1000}};
+bot.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)greet()}};
 let violet,purple,tint;
 const dark='#565168',steel='#9390a7';
 function ear(c,H,sign){

@@ -190,13 +190,33 @@ function sparkle(c,x,y,r,color=white){
  curve(c,'M0 -1Q.08 -.12 .8 0Q.08 .1 0 1Q-.08 .1 -.8 0Q-.08 -.12 0 -1',color,null);c.restore();
 }
 
-// Create short effect pools only after the visitor starts a game.
+// One master switch silences the entire page without changing local game preferences.
+let siteMuted=false;
+try{siteMuted=localStorage.portfolioMute==='on'}catch{}
+function drawMute(){
+ const control=$('#mute');
+ control.setAttribute('aria-pressed',siteMuted);
+ control.title=siteMuted?'Unmute all sounds':'Mute all sounds';
+ control.setAttribute('aria-label',control.title);
+}
+drawMute();
+$('#mute').onclick=()=>{
+ siteMuted=!siteMuted;
+ remember('portfolioMute',siteMuted?'on':'off');
+ drawMute();dispatchEvent(new Event('mutechange'));
+};
+const robotSounds=gameAudio('robotSounds',{chirp:[.36],wake:[.39],boop:[.31]});
+function robotVoice(cue){
+ robotSounds.stop();
+ robotSounds.play(cue);
+}
+// Load short clips on the first interaction with a robot or a game.
 function gameAudio(key,clips){
  let enabled=true,control,caption;
  try{enabled=localStorage[key]!=='off'}catch{}
  const pool={};
  function load(){
-  if(!enabled||Object.keys(pool).length)return;
+  if(siteMuted||!enabled||Object.keys(pool).length)return;
   for(const [name,[volume,count=1]] of Object.entries(clips)){
    pool[name]=Array.from({length:count},()=>{
     const sound=new Audio('assets/'+name+'.mp3');sound.volume=volume;return sound;
@@ -205,8 +225,11 @@ function gameAudio(key,clips){
  }
  function stop(){Object.values(pool).flat().forEach(sound=>sound.pause())}
  function update(){
-  control.textContent=caption+(enabled?' on':' off');
-  control.setAttribute('aria-pressed',enabled);
+  if(!control)return;
+  control.disabled=siteMuted;
+  control.title=siteMuted?'Unmute all sounds to use this control':'';
+  control.textContent=caption+(enabled&&!siteMuted?' on':' off');
+  control.setAttribute('aria-pressed',enabled&&!siteMuted);
  }
  function bind(button,label,done){
   control=button;caption=label;update();
@@ -217,10 +240,11 @@ function gameAudio(key,clips){
   };
  }
  function play(name){
-  if(!enabled)return;
+  if(!enabled||siteMuted)return;
   load();
   const group=pool[name],sound=group.shift();
   group.push(sound);sound.currentTime=0;sound.play().catch(()=>{});
  }
+ addEventListener('mutechange',()=>{if(siteMuted)stop();update()});
  return {load,stop,bind,play};
 }
