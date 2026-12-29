@@ -409,7 +409,8 @@ h1 .nameDot{display:inline-block;width:.155em;height:.155em;overflow:hidden;colo
  #play #runner.flying .controls{grid-template-columns:1fr 1.35fr 1fr 1fr 1fr;gap:5px;padding:12px 9px}
  #play #runner.flying .controls button{font-size:clamp(10px,2.8vw,13px);padding-inline:2px;letter-spacing:-.3px}
  #fire svg{display:none}
- #tower{height:clamp(420px,63svh,535px)}
+ #tower{height:clamp(420px,63svh,535px);max-height:132vw}
+ .skyline .hud{inset:12px 14px auto}
 }
 @media(max-width:815px){
  .catIntro{inset:0 0 auto;align-items:center;text-align:center;justify-content:flex-start;gap:11px;padding:58px 6% 52px;background:linear-gradient(#fff5e115,#fff5e1a8 32%,#fff5e1b0 70%,transparent)}

@@ -18,7 +18,7 @@ try {
  r.dataset.motion=localStorage.portfolioMotion || (matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'on');
 } catch {}
 </script>
-<link rel="stylesheet" href="style.css?v=04f885937d">
+<link rel="stylesheet" href="style.css?v=e4c9a351e3">
 <link rel="stylesheet" href="warehouse.css?v=ea374be4c6">
 <script defer src="studio.js?v=5d8e26848f"></script>
 <script defer src="builder.js?v=9baecc1a33"></script>
@@ -26,7 +26,7 @@ try {
 <script defer src="picker.js?v=935994c56e"></script>
 <script defer src="work.js?v=bb45434eab"></script>
 <script defer src="play.js?v=5fb67c211b"></script>
-<script defer src="tower.js?v=45b864f4c4"></script>
+<script defer src="tower.js?v=c750555826"></script>
 <script defer src="warehouse-engine.js?v=8e627499de"></script>
 <script defer src="warehouse-view.js?v=79ddea5a5b"></script>
 <script defer src="warehouse.js?v=79c8f81fe7"></script>
@@ -214,16 +214,16 @@ try {
 </div>
 <div class="console" id="cats" hidden>
  <div class="skyline">
-  <canvas width="1100" height="560" id="tower" tabindex="0" aria-label="Cat Tower. Click, tap or press Space to drop the moving cat onto the stack."></canvas>
+  <canvas width="1100" height="560" id="tower" tabindex="0" aria-label="Cat Tower. Tap, click or press Space when the dot is inside the green bar."></canvas>
   <div class="hud"><b id="count" aria-live="polite">0 cats</b><b id="best">Best 0</b></div>
   <div class="catIntro">
    <h3>Cat Tower</h3>
-   <p>Drop each cat onto the one below. How high can you stack them?</p>
+   <p>Stack cats of every size. Aim for the centre or they’ll tumble!</p>
    <button class="btn dark" id="stackStart">Start stacking</button>
   </div>
  </div>
  <div class="controls">
-  <p id="stackHint" aria-live="polite">Click, tap or press Space to drop. Aim for the centre to keep your tower balanced.</p>
+  <p id="stackHint" aria-live="polite">Tap, click or press Space to drop. A smaller cat gives you less room to land.</p>
   <button class="btn" id="catSound" aria-pressed="true">Sound on</button>
   <button class="btn" id="catPause" hidden>Pause</button>
   <button class="btn" id="catReset">Restart</button>
