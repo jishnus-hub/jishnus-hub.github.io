@@ -13,7 +13,9 @@
  try{best=Math.max(0,parseInt(localStorage.catBest,10)||0)}catch{}
  const step=79,ground=520,spawnY=181;
  let mode='intro',phase='move',count=0,body,stack=[],particles=[],last=0,tag='',camera=0;
- let elapsed=0,half=320;
+ let elapsed=0,half=320,landing=null;
+ // Use active play time, independent of the score animation and gravity.
+ const spawnDelay=seconds=>.44-.28*clamp(seconds/50,0,1);
  const gravity=1870,drag=3.4;
  const speed=()=>clamp(half*1.07,140,330)*(1+min(count,22)*.043);
  const support=()=>count?65-min(9,count*.55):min(112,half*.89);
@@ -37,7 +39,7 @@
   const direction=count%2?-1:1;
   body={x:count?-direction*half*.94:-half*.65,y:spawnY,velocity:0,direction,vx:0,angle:0,spin:0,dip:0,vy:0,fear:0,
    colour:pick(fur.length,lower?.colour),face:pick(6,lower?.face)};
-  phase='move';
+  phase='move';landing=null;
  }
  function focus(){if(mode==='playing')canvas.focus({preventScroll:true})}
  function show(next,label,desc,action){
@@ -112,6 +114,7 @@
    return {x:body.x+side*54,y:body.y-4,vx:side*(30+Math.random()*147),vy:-50-Math.random()*162,
     colour:[white,'#ffcf42',fur[body.colour][0]][i%3],size:6+Math.random()*9};
   });
+  landing={at:elapsed,delay:spawnDelay(elapsed),from:camera};
   phase='settle';
  }
  function balance(dt){
@@ -157,8 +160,9 @@
    if(body.y>755)show('over','Nice try!',count?'You stacked '+count+(count===1?' cat.':' cats.')+' Best score is '+best+'.':'Aim for the middle of the rooftop.','Play again');
   }else{
    const target=max(0,(count-3)*step);
-   camera+=(target-camera)*(1-Math.exp(-dt*14));
-   if(last<.36){camera=target;spawn()}
+   const progress=clamp((elapsed-landing.at)/landing.delay,0,1);
+   camera=target+(landing.from-target)*(1-progress)**3;
+   if(progress>=1)spawn();
   }
  }
  // A compact loaf, with a separate articulated tail, ears, paws and face.

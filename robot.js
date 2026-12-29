@@ -1,29 +1,46 @@
 'use strict';
 (() => {
 const bot=$('#bot');
-let target=0,yaw=0,look=0,pitch=0,grab=null,wave=-10;
-function greet(){
- wave=performance.now()/1000;robotVoice('chirp');
+// A tap always advances, even if the previous animation is still playing.
+const reactions=[
+ {pose:'Jump',duration:1.48,mood:5,sound:'boop'},
+ {pose:'Dance',duration:3.2,mood:3,sound:'wake'},
+ {pose:'Hearts',duration:2.35,mood:2,sound:'chirp'},
+ {pose:'Wave',duration:2.2,mood:4,sound:'chirp'},
+ {pose:'Orbit',duration:5.15,mood:1,sound:'wake'}
+];
+let target=0,yaw=0,look=0,pitch=0,grab=null,index=-1,started=-Infinity;
+function react(){
+ index=(index+1)%reactions.length;
+ started=performance.now()/1000;
+ robotVoice(reactions[index].sound);
 }
 bot.onpointerdown=e=>{
- if(e.button!==0)return;
- grab={x:e.clientX,y:e.clientY,angle:target};
+ if(e.button!==0||grab)return;
+ grab={id:e.pointerId,x:e.clientX,y:e.clientY,angle:target,dragged:false};
  bot.setPointerCapture(e.pointerId);
 };
 addEventListener('pointermove',e=>{
  const r=bot.getBoundingClientRect();
- if(grab)target=clamp(grab.angle+(e.clientX-grab.x)*3/r.width,-.78,.95);
- else if(e.pointerType==='mouse'){
+ if(grab){
+  if(e.pointerId!==grab.id)return;
+  if(Math.hypot(e.clientX-grab.x,e.clientY-grab.y)>=7)grab.dragged=true;
+  target=clamp(grab.angle+(e.clientX-grab.x)*3/r.width,-.78,.95);
+ }else if(e.pointerType==='mouse'){
   target=clamp((e.clientX-r.x-r.width*.5)/r.width,-.7,.85)*.38;
   look=clamp((e.clientY-r.y-r.height*.5)/r.height,-.5,.5)*.35;
  }
 });
-bot.onlostpointercapture=bot.onpointercancel=()=>{grab=null;target=0};
+bot.onlostpointercapture=bot.onpointercancel=e=>{
+ if(grab?.id===e.pointerId){grab=null;target=0}
+};
 bot.onpointerup=e=>{
- if(grab&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<7)greet();
+ if(!grab||e.pointerId!==grab.id)return;
+ if(!grab.dragged&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<7)react();
  grab=null;target=0;
 };
-bot.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)greet()}};
+bot.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)react()}};
+bot.onclick=e=>{if(e.detail===0&&!e.pointerType)react()};
 let violet,purple,tint;
 const dark='#565168',steel='#9390a7';
 function ear(c,H,sign){
@@ -61,7 +78,7 @@ function cutaway(c,H,t,alpha){
   c.restore();
  });
 }
-function face(c,H,t,excited){
+function face(c,H,t,mood){
  shell(c,H,278,212,153,88,white,'#c2bfd5',ink,4,1);
  plane(c,H,66,()=>{
   rect(c,-125,-91,250,182,75,tint,ink,2.4);
@@ -75,7 +92,7 @@ function face(c,H,t,excited){
  });
  plane(c,H,80,()=>{
   const cycle=[0,1,0,4,3,0,2,5];
-  const mood=excited?4:grab?5:cycle[Math.floor(t/2.45)%cycle.length];
+  mood=mood??(grab?5:cycle[Math.floor(t/2.45)%cycle.length]);
   RobotLab.expression(c,mood,t,yaw,pitch);
  });
 }
@@ -103,16 +120,22 @@ function mitten(c,A){
  shell(c,joint(A,-27,-5,8,0,0,-.68),21,40,22,10,white,shadow);
  plane(c,A,18,()=>oval(c,1,1,11,10,violet,ink,2));
 }
-function robot(c,time){
- let t=reduced.matches?0:time;
- const excited=time-wave<1.7;
- const drift=yaw;
+function robot(c,t,pose,age,mood){
+ const {lift,squat,swing,dance,wave}=RobotLab.movement(pose,age);
  const scroll=reduced.matches?0:clamp(scrollY/innerHeight,0,1);
- const B=joint(origin,300,306+9*sin(2*t)-scroll*22,0,-.16+drift*.45,-.06,-.055+sin(t)*.026+scroll*.26);
- const H=joint(B,0,-85,0,-.145+drift*.57,.035+pitch+.04*sin(t*1.7),-.072+.04*sin(1.8*t));
+ oval(c,293+17*swing,552,93-29*lift-12*sin(t*2),10,'#1e183623');
+ c.save();
+ // Compress at takeoff and landing. Pull back enough to keep the antenna in frame.
+ c.translate(300+swing*17,545-lift*82);
+ const size=1-.13*lift;
+ c.scale(size*(1+squat*.08),size*(1-squat*.11));
+ const B=joint(origin,0,-239+(9*sin(2*t)-scroll*22)*(1-lift)-abs(swing)*10,0,
+  -.16+yaw*.45+swing*.18,-.06,-.055+sin(t)*.026+scroll*.26+swing*.16);
+ const H=joint(B,0,-85,0,-.145+yaw*.57,.035+pitch+.04*sin(t*1.7)-lift*.16,-.072+.04*sin(1.8*t)-swing*.28);
  // Floating boots on ball joints
  for(const s of [-1,1]){
-  const L=joint(B,42*s,141,0,s*.26,-.24,s*-.19+.09*sin(t*2+s));
+  const tuck=lift*21+max(0,s*swing)*16;
+  const L=joint(B,42*s,141-tuck,tuck*.68,s*.26,-.24+lift*.38,s*-.19+.09*sin(t*2+s)-s*lift*.52+swing*.26);
   ball(c,L(),23,dark,ink);
   shell(c,joint(L,0,16,0),45,30,46,14,violet,purple);
   const boot=joint(L,s*3,40,9,0,-.12);
@@ -121,7 +144,7 @@ function robot(c,time){
   plane(c,boot,41,()=>line(c,[[-10,-3],[9,-3]],steel,3));
  }
  // Lowered arm
- let arm=joint(B,-87,53,0,-.3,.1,.42+.085*sin(t*2));
+ const arm=joint(B,-87,53,0,-.3,.1,.42+.085*sin(t*2)+lift*.99+.93*dance-.57*swing);
  ball(c,arm(),26,dark,ink);
  shell(c,joint(arm,0,28,0),52,65,52,25,white,shadow);
  shell(c,joint(arm,0,52,0),54,21,56,10,violet,purple);
@@ -131,7 +154,8 @@ function robot(c,time){
  for(let i=-1;i<=1;i++)shell(c,joint(fist,i*15,9,18),15,23,14,7,white,shadow,ink,2);
  shell(c,joint(fist,20,-4,19,0,0,-.42),18,29,17,9,white,shadow,ink,2);
  // Raised arm and articulated glove
- let wrist=joint(B,166,85,24,.05,.03,.29+.13*sin(t*3.8)+(excited?.55*sin(time*15):0));
+ const wrist=joint(B,166-10*swing,85-26*lift-25*swing,24,.05,.03,
+  .29+.13*sin(t*3.8)+wave*.58*sin(age*15)+swing*.48+lift*.19);
  line(c,[B(77,55,0),B(136,91,10),wrist(0,-20)],ink,37);
  line(c,[B(77,55,0),B(136,91,10),wrist(0,-20)],dark,28);
  shell(c,joint(B,105,72,3,0,0,.5),69,48,55,22,white,shadow);
@@ -158,21 +182,40 @@ function robot(c,time){
  ball(c,tip,16,violet,purple,ink,3.5);
  oval(c,tip[0]-5,tip[1]-6,4.5,3.5,white);
  ear(c,H,-side);
- face(c,H,t,excited);
- const age=time-wave;
- if(age>.85&&age<5.15)cutaway(c,H,t,clamp(min(age-.85,5.15-age)*3,0,1));
+ face(c,H,t,mood);
+ if(pose==='Orbit'&&age>.85)cutaway(c,H,t,clamp(min(age-.85,5.15-age)*3,0,1));
  ear(c,H,side);
+ c.restore();
 }
-animate(bot,(c,t,w,h)=>{
+function hearts(c,age){
+ for(let i=0;i<8;i++){
+  const u=(age-i*.14)/1.34;
+  if(u<=0||u>=1)continue;
+  const side=i%2?1:-1;
+  c.save();
+  c.translate(300+side*(163+56*u+15*sin(i+u*6)),302-214*u);
+  const k=sin(PI*u)*(.63+.22*(i%3));
+  c.rotate(side*(.21+.16*sin(u*7)));c.scale(k,k);
+  curve(c,'M0 17C-40 -6 -11 -27 0 -12C11 -27 40 -6 0 17','#ff91af',ink,2.4);
+  oval(c,-10,-10,3.4,2.6,white);
+  c.restore();
+ }
+}
+animate(bot,(c,time,w,h)=>{
  [violet,purple,tint]=RobotLab.colours;
  c.scale(w/600,h/600);
  yaw+=(target-yaw)*.12;pitch+=(look-pitch)*.12;
- if(RobotLab.home){
-  const age=t-wave;
-  RobotLab.draw(c,RobotLab.home,reduced.matches?0:t,age<2?'Wave':'',age,yaw,pitch,true,cutaway);
-  return;
- }
- oval(c,293,552,93-(reduced.matches?0:12*sin(t*2)),10,'#1e183623');
- robot(c,t);
+ const elapsed=max(0,time-started);
+ const reaction=index>=0&&elapsed<reactions[index].duration?reactions[index]:null;
+ const pose=reaction?.pose??'';
+ const t=reduced.matches?0:time,age=reaction&&!reduced.matches?elapsed:0;
+ const home=RobotLab.home;
+ // With motion off, show the expression without moving the limbs or camera.
+ const action=reduced.matches&&pose?'Still':pose;
+ if(home){
+  if(reaction)home.Face=reaction.mood;
+  RobotLab.draw(c,home,t,action,age,yaw,pitch,true,action==='Orbit'?cutaway:null);
+ }else robot(c,t,action,age,reaction?.mood);
+ if(action==='Hearts')hearts(c,age);
 });
 })();

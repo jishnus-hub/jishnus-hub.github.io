@@ -173,24 +173,34 @@ const RobotLab=(()=>{
    }
   }
  }
- function draw(c,p,t,pose,age,turn=0,nod=0,homeView=false,visor=null){
-  const run=pose==='Move',hop=pose==='Jump',dance=pose==='Dance',hi=pose==='Wave';
-  const stride=run?sin(age*13):0,swing=dance?sin(age*8):0;
+ // Both the homepage and the workshop use the same joint timing.
+ function movement(pose,age){
   const u=clamp((age-.2)/.94,0,1);
-  const lift=hop?4*115*u*(1-u):0;
-  const squat=hop?max(0,1-abs(age-.18)*6,1-abs(age-1.14)*6):0;
-  const shift=run?sin(age*2.1)*91:0;
+  const lift=pose==='Jump'?4*u*(1-u):0;
+  const squat=pose==='Jump'?max(0,1-abs(age-.18)*6,1-abs(age-1.14)*6):0;
+  const dance=pose==='Dance'?clamp(min(age,3.2-age)*5,0,1):0;
+  const wave=pose==='Wave'?clamp(min(age,2.2-age)*6,0,1):0;
+  const swing=dance*sin(age*8);
+  return {lift,squat,dance,swing,wave};
+ }
+ function draw(c,p,t,pose,age,turn=0,nod=0,homeView=false,visor=null){
+  const {lift:height,squat,dance,swing,wave}=movement(pose,age);
+  const lift=height*(homeView?82:115);
+  const stride=pose==='Move'?sin(age*13):0;
+  const shift=pose==='Move'?sin(age*2.1)*91:swing*17;
   const bounce=homeView?sin(t*2)*9:0;
   const floor=homeView?513:544;
   const base=floor-216;
   const breeze=sin(t*2.2)*4;
   oval(c,300+shift,floor,104-lift*.32,10,'#28203e35');
-  c.save();c.translate(300+shift,floor-lift+bounce);c.scale(1+squat*.08,1-squat*.11);
+  c.save();c.translate(300+shift,floor-lift+bounce);const size=homeView?1-height*.13:1;
+  c.scale(size*(1+squat*.08),size*(1-squat*.11));
   const B=joint(origin,0,base-floor,0,turn*.64-.08,-.035,swing*.12);
   legs(c,B,p,stride,t);
   for(const s of [-1,1]){
-   const wave=hi&&s===1;
-   const a=wave?2.26+.34*sin(age*15):.52+s*stride*.42+(dance?1.08+s*swing*.7:0)+lift*.011+.09*sin(t*2);
+   const raise=s===1?wave:0;
+   const rest=.52+s*stride*.42+dance*1.08+s*swing*.7+height*1.26+.09*sin(t*2);
+   const a=rest+(2.26+.34*sin(age*15)-rest)*raise;
    const A=joint(B,s*88,54,0,0,0,-s*a);
    ball(c,A(),22,'#67647d',ink);
    shell(c,joint(A,0,39),46,68,47,22,white,shadow);
@@ -199,8 +209,8 @@ const RobotLab=(()=>{
   }
   torso(c,B,p,t);
   const H=joint(B,0,-78+breeze,0,turn*.38-.06,nod,.05*sin(t*2)-swing*.15);
-  const expression=homeView&&t%8>6?(p.Face+1)%5:p.Face;
-  head(c,H,p,t,hi?4:hop?5:dance?3:expression,turn);
+  const expression=homeView&&!pose&&t%8>6?(p.Face+1)%5:p.Face;
+  head(c,H,p,t,pose==='Wave'?4:pose==='Jump'?5:pose==='Dance'?3:expression,turn);
   if(visor&&age>.85&&age<5.15){
    c.save();
    visor(c,(u,v,z)=>H(u*.91,v*.86,z),t,clamp(min(age-.85,5.15-age)*3,0,1));
@@ -283,7 +293,7 @@ const RobotLab=(()=>{
   $('#top').scrollIntoView({block:'start'});
  };
  update();
- return {expression,draw,
+ return {expression,draw,movement,
   get colours(){return palette[parts.Colour]},
   get home(){return home?{...home,Colour:parts.Colour}:null}
  };
